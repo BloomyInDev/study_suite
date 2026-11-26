@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { API_URL } from '../lib/api-url'
-import { authHeaders } from '../lib/auth-headers.js'
+import { authFetch } from '../lib/auth-fetch.js'
 import type { Assignment, Event } from '../lib/types.js'
 import { useAdminModeStore } from './admin-mode.js'
 import { useAuthStore } from './auth.js'
@@ -56,9 +56,7 @@ export const useAssignmentsStore = defineStore('assignments', () => {
         loading.value = true
         try {
             const params = new URLSearchParams(ids.length > 0 ? { groupIds: ids.join(',') } : {})
-            const res = await fetch(`${API_URL}/api/assignments?${params}`, {
-                headers: authHeaders(),
-            })
+            const res = await authFetch(`${API_URL}/api/assignments?${params}`)
             if (!res.ok) throw new Error('fetch failed')
             const body = (await res.json()) as { data: Assignment[] }
             if (seq === fetchSeq) items.value = body.data
@@ -100,9 +98,8 @@ export const useAssignmentsStore = defineStore('assignments', () => {
 
     async function toggleDone(a: Assignment, done: boolean) {
         try {
-            const res = await fetch(`${API_URL}/api/assignments/${a.id}/complete`, {
+            const res = await authFetch(`${API_URL}/api/assignments/${a.id}/complete`, {
                 method: done ? 'POST' : 'DELETE',
-                headers: authHeaders(),
             })
             if (!res.ok) throw new Error('toggle failed')
             const body = (await res.json()) as {

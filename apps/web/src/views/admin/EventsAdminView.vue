@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { parseInstant, toParisOffsetIso } from '@studysuite/shared/time'
 import { API_URL } from '../../lib/api-url'
-import { authHeaders } from '../../lib/auth-headers.js'
+import { authFetch } from '../../lib/auth-fetch.js'
 import { formatShortDay, formatTime } from '../../lib/date.js'
 import { groupLabel } from '../../lib/group-label.js'
 import { useGroupsStore } from '../../stores/groups.js'
@@ -88,7 +88,7 @@ function describeSpan(ev: ManualEvent): string {
 async function fetchEvents() {
     loading.value = true
     try {
-        const res = await fetch(`${API_URL}/api/admin/events`, { headers: authHeaders() })
+        const res = await authFetch(`${API_URL}/api/admin/events`)
         if (!res.ok) {
             notifs.error('Impossible de charger les événements')
             return
@@ -100,7 +100,7 @@ async function fetchEvents() {
 }
 
 async function fetchRooms() {
-    const res = await fetch(`${API_URL}/api/rooms`, { headers: authHeaders() })
+    const res = await authFetch(`${API_URL}/api/rooms`)
     if (res.ok) rooms.value = ((await res.json()) as { data: { id: string; name: string }[] }).data
 }
 
@@ -109,9 +109,9 @@ async function save() {
     saving.value = true
     try {
         const id = editingId.value
-        const res = await fetch(`${API_URL}/api/admin/events${id ? `/${id}` : ''}`, {
+        const res = await authFetch(`${API_URL}/api/admin/events${id ? `/${id}` : ''}`, {
             method: id ? 'PUT' : 'POST',
-            headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 title: form.title.trim(),
                 startDate: startInstant.value!.toISOString(),
@@ -136,9 +136,8 @@ async function save() {
 async function remove(id: string) {
     deleting.value = id
     try {
-        const res = await fetch(`${API_URL}/api/admin/events/${id}`, {
+        const res = await authFetch(`${API_URL}/api/admin/events/${id}`, {
             method: 'DELETE',
-            headers: authHeaders(),
         })
         if (!res.ok) {
             notifs.error("Impossible de supprimer l'événement")
