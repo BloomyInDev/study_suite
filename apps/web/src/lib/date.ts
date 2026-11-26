@@ -119,6 +119,10 @@ export const weekdayFormat = (timestamp: { date: string }): string =>
 export const dayFormat = (timestamp: { day: number; month: number }): string =>
     `${String(timestamp.day).padStart(2, '0')}/${String(timestamp.month).padStart(2, '0')}`
 
+/** Six columns on a phone leave no room for "mercredi". */
+export const weekdayShortFormat = (timestamp: { date: string }): string =>
+    new Date(timestamp.date).toLocaleDateString('fr-FR', { weekday: 'short', timeZone: 'UTC' })
+
 const isParisSunday = (date: Date): boolean => parisParts(date).weekday === 0
 
 export const nextDay = (date: Ref<Date>, increment: number): void => {
