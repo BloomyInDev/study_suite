@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useEventsStore } from '../stores/events.js'
-import { formatTime, mondayOfWeek, skipSunday } from '../lib/date.js'
-import { backend } from '../lib/api.js'
-import { enhanceEvent, type Event, type TeacherWithDetails } from '../lib/types.js'
+import { formatTime } from '../lib/date.js'
+import type { TeacherWithDetails } from '../lib/types.js'
+import { useWeekEvents } from '../lib/use-week-events.js'
 import EventDetailsDialog from './EventDetailsDialog.vue'
 import WeekCalendar from './WeekCalendar.vue'
 
@@ -21,53 +21,13 @@ const show = computed({
 })
 
 const { mobile } = useDisplay()
-
-// Wall-clock, like the event timestamps the api compares it to.
-const weekDate = ref(skipSunday(new Date()))
-const weekEvents = ref<Event[]>([])
-const weekLoading = ref(false)
-// Paging faster than the api answers would otherwise let an older week land last.
-let requestId = 0
-
 const eventsStore = useEventsStore()
 
-async function loadWeek(teacherId: string, date: Date) {
-    const token = ++requestId
-    weekLoading.value = true
-    try {
-        const events = await eventsStore.fetchTeacherWeekEvents(teacherId, date)
-        if (token !== requestId) return
-        weekEvents.value = events ?? []
-    } finally {
-        if (token === requestId) weekLoading.value = false
-    }
-}
-
-// Reopening lands on the current week rather than wherever the last teacher was
-// left. It runs before the teacher itself arrives, so the fetch below sees it.
-watch(
+const { weekDate, weekEvents, weekLoading } = useWeekEvents(
     () => props.modelValue,
-    (open) => {
-        if (open) weekDate.value = skipSunday(new Date())
-    },
+    () => props.teacher?.id,
+    (id, date) => eventsStore.fetchTeacherWeekEvents(id, date),
 )
-
-watch([() => props.teacher?.id, weekDate], ([id, newDate], [oldId, oldDate]) => {
-    if (!id) {
-        requestId++
-        weekEvents.value = []
-        return
-    }
-    // On mobile the calendar pages a day at a time; the week it belongs to
-    // is what the fetch covers.
-    if (
-        id === oldId &&
-        oldDate &&
-        mondayOfWeek(newDate).getTime() === mondayOfWeek(oldDate).getTime()
-    )
-        return
-    void loadWeek(id, newDate)
-})
 </script>
 
 <template>
