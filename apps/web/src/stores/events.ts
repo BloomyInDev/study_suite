@@ -146,6 +146,18 @@ export const useEventsStore = defineStore('events', {
             return 'data' in body ? (body.data ?? []).map(enhanceEvent) : null
         },
 
+        /** The room twin of `fetchTeacherWeekEvents`, `null` for an unknown room. */
+        async fetchRoomWeekEvents(roomId: string, date: Date): Promise<Event[] | null> {
+            const monday = mondayOfWeek(date)
+            const nextMonday = addParisDays(monday, 7)
+            const res = await backend.api.rooms[':id'].events.$get({
+                param: { id: roomId },
+                query: { from: monday.toISOString(), to: nextMonday.toISOString() },
+            })
+            const body = await res.json()
+            return 'data' in body ? (body.data ?? []).map(enhanceEvent) : null
+        },
+
         /**
          * Every event of some groups between two instants, merged and
          * de-duplicated. A course shared by two of the ids comes back once.

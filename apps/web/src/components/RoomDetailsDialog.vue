@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { groupLabel } from '../lib/group-label.js'
 import { computed } from 'vue'
+import { useDisplay } from 'vuetify'
+import { useEventsStore } from '../stores/events.js'
 import type { RoomWithDetails } from '../lib/types.js'
-import { formatTime } from '../lib/date.js'
-import EventDetailsDialog from './EventDetailsDialog.vue'
+import { useWeekEvents } from '../lib/use-week-events.js'
+import WeekCalendar from './WeekCalendar.vue'
 
 const props = defineProps<{
     modelValue: boolean
@@ -16,10 +17,19 @@ const show = computed({
     get: () => props.modelValue,
     set: (v) => emit('update:modelValue', v),
 })
+
+const { mobile } = useDisplay()
+const eventsStore = useEventsStore()
+
+const { weekDate, weekEvents, weekLoading } = useWeekEvents(
+    () => props.modelValue,
+    () => props.room?.id,
+    (id, date) => eventsStore.fetchRoomWeekEvents(id, date),
+)
 </script>
 
 <template>
-    <v-dialog v-model="show" max-width="600">
+    <v-dialog v-model="show" :max-width="1100" :fullscreen="mobile" scrollable>
         <v-card>
             <div v-if="loading" class="d-flex flex-column justify-center align-center pa-8">
                 <v-progress-circular indeterminate color="primary" />
@@ -47,54 +57,14 @@ const show = computed({
                             }}
                         </v-chip>
                     </div>
-                    <div>
-                        <h3 class="text-h6 mb-2 text-primary">Planning du jour</h3>
-                        <div v-if="room.todayEvents.length > 0">
-                            <v-list lines="two" density="compact" class="bg-transparent">
-                                <EventDetailsDialog
-                                    v-for="event in room.todayEvents"
-                                    :key="event.id"
-                                    :event="event"
-                                >
-                                    <template #activator="{ props: aProps }">
-                                        <v-list-item
-                                            v-bind="aProps"
-                                            class="mb-2 rounded border cursor-pointer"
-                                            link
-                                        >
-                                            <v-list-item-title class="font-weight-bold">{{
-                                                event.title
-                                            }}</v-list-item-title>
-                                            <v-list-item-subtitle>
-                                                <span class="mr-3">
-                                                    <v-icon
-                                                        icon="mdi-account-multiple"
-                                                        size="x-small"
-                                                    />
-                                                    {{
-                                                        event.groups
-                                                            .map(groupLabel)
-                                                            .join(', ')
-                                                    }}
-                                                </span>
-                                                <span>
-                                                    <v-icon
-                                                        icon="mdi-clock-outline"
-                                                        size="x-small"
-                                                    />
-                                                    {{ formatTime(event.start) }} -
-                                                    {{ formatTime(event.end) }}
-                                                </span>
-                                            </v-list-item-subtitle>
-                                        </v-list-item>
-                                    </template>
-                                </EventDetailsDialog>
-                            </v-list>
-                        </div>
-                        <v-alert v-else type="info" variant="tonal" density="compact">
-                            Aucun cours prévu aujourd'hui.
-                        </v-alert>
-                    </div>
+                    <h3 class="text-h6 mb-2 text-primary">Planning de la semaine</h3>
+                    <WeekCalendar
+                        v-model="weekDate"
+                        :events="weekEvents"
+                        :loading="weekLoading"
+                        :height="mobile ? undefined : 560"
+                        :min-height="mobile ? 400 : undefined"
+                    />
                 </v-card-text>
             </template>
         </v-card>
