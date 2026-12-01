@@ -133,11 +133,20 @@ For `moved`, `diff` JSON contains `{ newStart: ISO, newEnd: ISO }`.
 
 ### Scraper: two-pass reconciliation
 
-**Pass 1**, per week, inside a transaction. `applyWeekEvents(db, weekMonday, scraped[])`
-loads existing events for the week window, diffs them against the scraped list, and
+**Pass 1**, per week, inside a transaction. `applyWeekEvents(db, weekMonday, scraped[], source)`
+loads the existing events of its own `source` for the week window, diffs them against the scraped list, and
 mutates the `events` table (DELETE old, INSERT new and updated). It returns
 `WeekDiff { added: EventSlot[], removed: EventSlot[], updated: UpdatedEventChange[] }`
 and writes nothing to `eventChanges`.
+
+**Sources.** `events.source` names who owns a row: a scraper's `scrape.source`
+(`SCRAPE_SOURCE`, default `prose`) or `manual` for an event an admin added. A
+scraper only reconciles its own source, so manual events and another scraper's
+rows survive its runs, and `manual` is refused as a scraper name. Every row
+written before this was `prose`, whichever scraper wrote it. **Renaming a
+running scraper's source needs `UPDATE events SET source = '<new>' WHERE source
+= '<old>'` first**, or its next run sees no rows, inserts every event again and
+logs them all as `added`.
 
 `EventSlot` carries `title`, `startDate`, `endDate`, and a pre-computed `relKey` (`sortedRooms|sortedTeachers|sortedGroups`), used for move matching.
 
@@ -170,6 +179,7 @@ Scrapes a Prose Consult planning page with Playwright.
 | `SCRAPE_TIMEOUT_MS` | `scrape.timeoutMs` | `60000` (per page action) |
 | `SCRAPE_DEBUG_DIR` | `scrape.debugDir` | `./debug` (failure screenshots) |
 | `SCRAPE_STRICT_GROUPS` | `scrape.strictGroups` | `false` (only accept known group names) |
+| `SCRAPE_SOURCE` | `scrape.source` | `prose` (its `events.source`, see [Sources](#scraper-two-pass-reconciliation)) |
 
 Run modes: watch loop (default) or `node index.js --once`.
 

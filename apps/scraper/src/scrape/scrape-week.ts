@@ -29,6 +29,7 @@ async function scrapeWeek(
     db: Db,
     knownGroupNames: Set<string>,
     strictGroups: boolean,
+    source: string,
 ): Promise<WeekDiff> {
     const weekDates = await gotoWeek(page, weekId)
     const columnWidth = await computeColumnWidth(page)
@@ -43,7 +44,7 @@ async function scrapeWeek(
     }
 
     const weekMonday = parseWeekMonday(weekDates)
-    const diff = await applyWeekEvents(db, weekMonday, parsed)
+    const diff = await applyWeekEvents(db, weekMonday, parsed, source)
     console.log(
         `[scraper]   Week ${weekDates[0] ?? '?'}: +${diff.added.length} -${diff.removed.length} ~${diff.updated.length}`,
     )
@@ -77,7 +78,14 @@ export async function scrapeAllWeeks(
         for (const weekId of weekIds) {
             try {
                 diffs.push(
-                    await scrapeWeek(page, weekId, db, knownGroupNames, config.scrape.strictGroups),
+                    await scrapeWeek(
+                        page,
+                        weekId,
+                        db,
+                        knownGroupNames,
+                        config.scrape.strictGroups,
+                        config.scrape.source,
+                    ),
                 )
             } catch (err) {
                 // A week that did not render is skipped, never applied. Handing

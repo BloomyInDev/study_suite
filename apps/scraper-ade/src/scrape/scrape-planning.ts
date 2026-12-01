@@ -84,7 +84,12 @@ export async function scrapePlanning(config: Config, db: Db): Promise<ScrapeResu
     // reconciled if `applyWeekEvents` is called for it.
     const diffs: WeekDiff[] = []
     for (const { monday } of weeks) {
-        const diff = await applyWeekEvents(db, monday, byWeek.get(monday.getTime()) ?? [])
+        const diff = await applyWeekEvents(
+            db,
+            monday,
+            byWeek.get(monday.getTime()) ?? [],
+            config.scrape.source,
+        )
         diffs.push(diff)
         if (diff.added.length || diff.removed.length || diff.updated.length) {
             console.log(
