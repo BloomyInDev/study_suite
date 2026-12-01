@@ -22,6 +22,7 @@ import teachersController from './controllers/teachers.js'
 import adminUsersController from './controllers/admin/users.js'
 import adminGuildsController from './controllers/admin/guilds.js'
 import adminIutMappingsController from './controllers/admin/iut-mappings.js'
+import adminEventsController from './controllers/admin/events.js'
 
 const _app = new OpenAPIHono()
 
@@ -90,7 +91,8 @@ const app = _app
         new OpenAPIHono()
             .route('/users', adminUsersController)
             .route('/guilds', adminGuildsController)
-            .route('/iut-mappings', adminIutMappingsController),
+            .route('/iut-mappings', adminIutMappingsController)
+            .route('/events', adminEventsController),
     )
 
 // Every other GET is a page: nginx sends here whatever is not a file. Registered

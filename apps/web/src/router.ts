@@ -60,6 +60,7 @@ export const routes: RouteRecordRaw[] = [
                 path: 'iut-mappings',
                 component: () => import('./views/admin/IutMappingsAdminView.vue'),
             },
+            { path: 'events', component: () => import('./views/admin/EventsAdminView.vue') },
         ],
     },
 ]

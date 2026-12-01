@@ -7,6 +7,9 @@ database:
     # url: postgres://user:pass@localhost:5432/study_suite
 
 scrape:
+    # Name written into events.source; this scraper only reconciles its own
+    # rows. Every existing row is 'prose': relabel them before renaming it.
+    # source: prose
     # url: https://...
     headless: true
     intervalMs: 1800000

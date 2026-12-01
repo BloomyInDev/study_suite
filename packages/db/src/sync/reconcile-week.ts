@@ -1,4 +1,4 @@
-import type { ParsedEvent } from '@studysuite/shared'
+import { MANUAL_EVENT_SOURCE, type ParsedEvent } from '@studysuite/shared'
 import { addParisDays } from '@studysuite/shared/time'
 import { and, eq, gte, inArray, lt } from 'drizzle-orm'
 import type { createDb } from '../client.js'
@@ -231,10 +231,12 @@ async function getOrCreateStudentGroup(
 async function insertEventWithRelations(
     tx: Parameters<Parameters<Db['transaction']>[0]>[0],
     ev: ParsedEvent,
+    source: string,
 ): Promise<void> {
     const [inserted] = await tx
         .insert(events)
         .values({
+            source,
             title: ev.title,
             startDate: ev.startDate,
             endDate: ev.endDate,
@@ -261,17 +263,29 @@ async function insertEventWithRelations(
 /**
  * Applies event mutations for one week (delete removed, insert added/updated).
  * Does NOT write eventChanges. Call insertAllChanges once every week is processed.
+ *
+ * Only the rows labelled `source` are reconciled: those are the ones this
+ * scraper owns. Another scraper's rows and the admin's `manual` events are
+ * neither compared nor deleted, so several sources can share a week.
  */
 export async function applyWeekEvents(
     db: Db,
     weekMonday: Date,
     scraped: ParsedEvent[],
+    source: string,
 ): Promise<WeekDiff> {
+    if (source === MANUAL_EVENT_SOURCE) {
+        throw new Error(`"${MANUAL_EVENT_SOURCE}" is reserved for events added by an admin`)
+    }
     const weekEnd = addParisDays(weekMonday, 7)
 
     return db.transaction(async (tx) => {
         const existingEvents = await tx.query.events.findMany({
-            where: and(gte(events.startDate, weekMonday), lt(events.startDate, weekEnd)),
+            where: and(
+                eq(events.source, source),
+                gte(events.startDate, weekMonday),
+                lt(events.startDate, weekEnd),
+            ),
             with: {
                 eventLocations: { with: { location: true } },
                 eventTeachers: { with: { teacher: true } },
@@ -368,7 +382,7 @@ export async function applyWeekEvents(
         }
 
         for (const ev of [...toAdd, ...toUpdate]) {
-            await insertEventWithRelations(tx, ev)
+            await insertEventWithRelations(tx, ev, source)
         }
 
         // Deleted-and-reinserted rows carry the new colour already; these are
