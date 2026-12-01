@@ -292,6 +292,10 @@ Hono server on Bun, port 3000.
 | GET    | `/api/admin/iut-mappings`                   | admin | List IUT directory group mappings                                          |
 | POST   | `/api/admin/iut-mappings`                   | admin | Map an IUT group to a role and a class                                     |
 | DELETE | `/api/admin/iut-mappings/:id`               | admin | Remove an IUT group mapping                                                |
+| GET    | `/api/admin/events`                         | admin | List the events added by hand (`source = 'manual'`)                        |
+| POST   | `/api/admin/events`                         | admin | Add an event by hand (title, dates, groups, rooms, colour)                 |
+| PUT    | `/api/admin/events/:id`                     | admin | Replace a manual event; a scraped one answers 404                          |
+| DELETE | `/api/admin/events/:id`                     | admin | Delete a manual event; a scraped one answers 404                           |
 | GET    | `/api/og/planning.png`                      | none  | Embed image of a shared planning link (`?group=`)                          |
 | GET    | any path outside `/api`                     | none  | The page, rendered (see [Request-time rendering](#request-time-rendering)) |
 
