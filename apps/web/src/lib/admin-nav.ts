@@ -29,6 +29,7 @@ export function adminMenus(iutLabel: string): AdminMenu[] {
             icon: 'mdi-calendar-edit',
             items: [
                 { title: 'Groupes', icon: 'mdi-sitemap', to: '/admin/groups' },
+                { title: 'Événements', icon: 'mdi-calendar-star', to: '/admin/events' },
                 { title: 'Changements', icon: 'mdi-history', to: '/admin/changes' },
             ],
         },

@@ -601,7 +601,7 @@ Vue 3 + Vuetify 3 + Pinia SPA.
 | `/teachers` | none | TeachersView |
 | `/rooms` | none | RoomsView |
 | `/profile` | user | ProfileView |
-| `/admin/*` | admin mode | groups / users / discord-mappings / iut-mappings / changes |
+| `/admin/*` | admin mode | groups / users / discord-mappings / iut-mappings / events / changes |
 
 **Route guard logic**:
 
