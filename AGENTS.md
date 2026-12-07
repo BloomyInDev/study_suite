@@ -174,6 +174,12 @@ changed (another room) is not a move, so it counts as cancelled. An admin
 moving a manual event shifts its homework the same way
 (`shiftedDueDate`, `PUT /api/admin/events/:id`).
 
+`assignments.event_title` keeps the linked course's title, so unlinked
+homework can still name it: the DTO's `removedCourseTitle` is that title once
+`event_id` is NULL, and the web app flags it "Cours retiré". The api sets it
+when a course is linked and clears it only when an edit unlinks one, since a
+`null` `eventId` on homework already unlinked is just the form resending it.
+
 ---
 
 ## apps/scraper
@@ -622,8 +628,16 @@ Vue 3 + Vuetify 3 + Pinia SPA.
   with the shield toggle switched on, `stores/admin-mode.ts`). The app bar then
   turns red and shows two menus, Comptes and Planning (`lib/admin-nav.ts`)
 
-**Stores**: `auth` (JWT decode + login/logout), `admin-mode`, `events`, `groups`,
-`notifications` (the Vuetify snackbars, not push), `providers`, `reminders`.
+**Stores**: `auth` (JWT decode + login/logout), `admin-mode`, `assignments`,
+`events`, `groups`, `notifications` (the Vuetify snackbars, not push),
+`providers`, `reminders`.
+
+**Homework is one list.** `stores/assignments.ts` holds the account's homework
+for every page (`/homework`, the home cards, the planning's course badges and
+dialog) and owns the homework dialogs, mounted once in `App.vue` by
+`AssignmentDialogs.vue`. Open them with `openDetail` / `openCreate(event?)` /
+`openEdit` rather than mounting another copy, or a homework added in one place
+will not show in the others.
 
 ### Teacher accounts
 
