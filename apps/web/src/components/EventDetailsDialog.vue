@@ -8,6 +8,7 @@ import { CAN_HIDE_COURSES, useHiddenCoursesStore } from '../stores/hidden-course
 import { useNotificationsStore } from '../stores/notifications.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
 import { useAuthStore } from '../stores/auth.js'
+import AssignmentCard from './AssignmentCard.vue'
 
 const props = defineProps<{ event: Event }>()
 
@@ -19,6 +20,8 @@ const assignments = useAssignmentsStore()
 
 /** Same gate as the homework page's "Nouveau": an approved account with homework to read. */
 const canAddHomework = computed(() => assignments.available && (auth.isApproved || auth.isAdmin))
+/** The account's homework due at this course. */
+const homework = computed(() => assignments.forEvent(props.event.id))
 
 function hideCourse(close: () => void) {
     if (!hiddenCourses.hide(props.event.title)) {
@@ -82,12 +85,13 @@ const groupAccentClass = (index: number): string => {
                     <div v-if="event.rooms.length > 0">
                         <strong>Salle :</strong> {{ event.rooms.map((r) => r.name).join(', ') }}
                     </div>
-                    <template v-if="canAddHomework">
+                    <template v-if="canAddHomework || homework.length > 0">
                         <v-divider class="my-3" />
                         <div class="d-flex align-center">
                             <strong>Devoirs</strong>
                             <v-spacer />
                             <v-btn
+                                v-if="canAddHomework"
                                 color="primary"
                                 variant="tonal"
                                 size="small"
@@ -95,6 +99,19 @@ const groupAccentClass = (index: number): string => {
                                 text="Ajouter un devoir"
                                 @click="assignments.openCreate(event)"
                             />
+                        </div>
+                        <v-list v-if="homework.length > 0" density="compact" class="mt-1 pa-0">
+                            <AssignmentCard
+                                v-for="a in homework"
+                                :key="a.id"
+                                :assignment="a"
+                                compact
+                                @click="assignments.openDetail(a)"
+                                @toggle="assignments.toggleDone(a, $event)"
+                            />
+                        </v-list>
+                        <div v-else class="text-caption text-medium-emphasis mt-1">
+                            Aucun devoir pour ce cours.
                         </div>
                     </template>
                 </v-card-text>
