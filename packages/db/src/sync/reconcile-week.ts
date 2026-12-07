@@ -1,8 +1,10 @@
 import { MANUAL_EVENT_SOURCE, type ParsedEvent } from '@studysuite/shared'
 import { addParisDays } from '@studysuite/shared/time'
-import { and, eq, gte, inArray, lt } from 'drizzle-orm'
+import { and, eq, gte, inArray, isNull, lt } from 'drizzle-orm'
 import type { createDb } from '../client.js'
+import { shiftedDueDate } from './assignment-due-date.js'
 import {
+    assignments,
     eventChanges,
     eventLocations,
     eventStudentGroups,
@@ -22,6 +24,14 @@ export interface EventSlot {
     relKey: string
     /** Internal names of the groups concerned, kept for the changes feed. */
     groups: string[]
+    /**
+     * A removed slot: the homework that was set for the deleted row. Its
+     * `event_id` is NULL by the time pass 2 runs, so this is the only trace
+     * left of the link.
+     */
+    assignmentIds?: string[]
+    /** An added slot: the id of the row inserted for it. */
+    eventId?: string
 }
 
 export interface UpdatedEventChange {
@@ -232,7 +242,7 @@ async function insertEventWithRelations(
     tx: Parameters<Parameters<Db['transaction']>[0]>[0],
     ev: ParsedEvent,
     source: string,
-): Promise<void> {
+): Promise<string> {
     const [inserted] = await tx
         .insert(events)
         .values({
@@ -258,6 +268,8 @@ async function insertEventWithRelations(
         const studentGroupId = await getOrCreateStudentGroup(tx, group.internalName)
         await tx.insert(eventStudentGroups).values({ eventId: inserted.id, studentGroupId })
     }
+
+    return inserted.id
 }
 
 /**
@@ -310,8 +322,8 @@ export async function applyWeekEvents(
         }
 
         const toRemove: string[] = []
-        const toAdd: ParsedEvent[] = []
-        const toUpdate: ParsedEvent[] = []
+        const toAdd: { scraped: ParsedEvent; slot: EventSlot }[] = []
+        const toUpdate: { scraped: ParsedEvent; oldId: string }[] = []
         // The colour is a presentation detail, not part of what identifies an
         // event: a repaint updates the row in place and emits no eventChanges
         // row, or every palette tweak on the planning would read as a wave of
@@ -319,6 +331,7 @@ export async function applyWeekEvents(
         const toRecolor: { id: string; color: string | null }[] = []
 
         const diff: WeekDiff = { added: [], removed: [], updated: [] }
+        const slotsRemoved: { id: string; slot: EventSlot }[] = []
 
         for (const key of new Set([...existingBySlot.keys(), ...scrapedBySlot.keys()])) {
             const slot = matchSlot(existingBySlot.get(key) ?? [], scrapedBySlot.get(key) ?? [])
@@ -330,7 +343,7 @@ export async function applyWeekEvents(
 
             for (const { existing, scraped: scrapedEv } of slot.updated) {
                 toRemove.push(existing.id)
-                toUpdate.push(scrapedEv)
+                toUpdate.push({ scraped: scrapedEv, oldId: existing.id })
                 const before = existingRelations(existing)
                 diff.updated.push({
                     title: existing.title,
@@ -356,33 +369,65 @@ export async function applyWeekEvents(
 
             for (const existing of slot.removed) {
                 toRemove.push(existing.id)
-                diff.removed.push({
+                const removed: EventSlot = {
                     title: existing.title,
                     startDate: existing.startDate,
                     endDate: existing.endDate,
                     relKey: existingRelationsKey(existing),
                     groups: existingRelations(existing).groups,
-                })
+                }
+                slotsRemoved.push({ id: existing.id, slot: removed })
+                diff.removed.push(removed)
             }
 
             for (const scrapedEv of slot.added) {
-                toAdd.push(scrapedEv)
-                diff.added.push({
+                const added: EventSlot = {
                     title: scrapedEv.title,
                     startDate: scrapedEv.startDate,
                     endDate: scrapedEv.endDate,
                     relKey: relationsKey(scrapedEv),
                     groups: scrapedEv.groups.map((g) => g.internalName),
-                })
+                }
+                toAdd.push({ scraped: scrapedEv, slot: added })
+                diff.added.push(added)
             }
         }
 
+        // Every row about to go may carry homework, which `ON DELETE SET NULL`
+        // would silently detach. Read the links first: an updated course gets
+        // them back below, a removed one hands them to pass 2, which knows
+        // whether it moved.
+        const assignmentsByEvent = new Map<string, string[]>()
         if (toRemove.length > 0) {
+            const linked = await tx
+                .select({ id: assignments.id, eventId: assignments.eventId })
+                .from(assignments)
+                .where(inArray(assignments.eventId, toRemove))
+            for (const { id, eventId } of linked) {
+                assignmentsByEvent.set(eventId!, [...(assignmentsByEvent.get(eventId!) ?? []), id])
+            }
+            for (const removed of slotsRemoved) {
+                removed.slot.assignmentIds = assignmentsByEvent.get(removed.id) ?? []
+            }
+
             await tx.delete(events).where(inArray(events.id, toRemove))
         }
 
-        for (const ev of [...toAdd, ...toUpdate]) {
-            await insertEventWithRelations(tx, ev, source)
+        for (const { scraped: ev, slot } of toAdd) {
+            slot.eventId = await insertEventWithRelations(tx, ev, source)
+        }
+
+        // Same slot, so same hours: only the row changed, and the homework
+        // follows it without its due date moving.
+        for (const { scraped: ev, oldId } of toUpdate) {
+            const newId = await insertEventWithRelations(tx, ev, source)
+            const ids = assignmentsByEvent.get(oldId)
+            if (ids?.length) {
+                await tx
+                    .update(assignments)
+                    .set({ eventId: newId })
+                    .where(inArray(assignments.id, ids))
+            }
         }
 
         // Deleted-and-reinserted rows carry the new colour already; these are
@@ -414,6 +459,7 @@ export async function insertAllChanges(
 
     const matchedKeys = new Set<string>()
     const pendingChanges: (typeof eventChanges.$inferInsert)[] = []
+    const relinks: { assignmentIds: string[]; from: EventSlot; to: EventSlot }[] = []
 
     for (const change of allUpdated) {
         pendingChanges.push({
@@ -432,6 +478,9 @@ export async function insertAllChanges(
         const addedSlot = addedByMoveKey.get(moveKey)
         if (addedSlot && !matchedKeys.has(moveKey)) {
             matchedKeys.add(moveKey)
+            if (removed.assignmentIds?.length && addedSlot.eventId) {
+                relinks.push({ assignmentIds: removed.assignmentIds, from: removed, to: addedSlot })
+            }
             pendingChanges.push({
                 changeType: 'moved',
                 eventTitle: removed.title,
@@ -468,9 +517,26 @@ export async function insertAllChanges(
         }
     }
 
-    if (pendingChanges.length > 0) {
-        await db.insert(eventChanges).values(pendingChanges)
-    }
+    await db.transaction(async (tx) => {
+        if (pendingChanges.length > 0) {
+            await tx.insert(eventChanges).values(pendingChanges)
+        }
+
+        // A moved course takes its homework along, due date shifted by the
+        // same amount. A cancelled one (removed with no match) leaves it where
+        // it was: due at the course's last known time, no longer linked.
+        // `event_id IS NULL` skips homework someone re-linked by hand since
+        // pass 1 deleted the row.
+        for (const { assignmentIds, from, to } of relinks) {
+            await tx
+                .update(assignments)
+                .set({
+                    eventId: to.eventId,
+                    dueDate: shiftedDueDate(from.startDate, to.startDate),
+                })
+                .where(and(inArray(assignments.id, assignmentIds), isNull(assignments.eventId)))
+        }
+    })
 
     const moved = matchedKeys.size
     return {

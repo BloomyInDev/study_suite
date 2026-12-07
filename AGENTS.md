@@ -163,6 +163,17 @@ aggregates the `WeekDiff`s from the whole run and matches `removed`+`added` pair
 `title|relKey` to detect moves, cross-week ones included. It inserts every
 `eventChanges` row in a single `db.insert`.
 
+**Homework follows its course.** A row is never updated in place, and
+`assignments.event_id` is `ON DELETE SET NULL`, so pass 1 reads the homework
+linked to every row before deleting it. An `updated` slot re-links it to the
+new row at once. A `removed` slot carries it (`EventSlot.assignmentIds`) to
+pass 2: if the slot turns out `moved`, the homework is re-linked and its due
+date shifted by as much as the course moved; if not, the course was cancelled
+and the homework stays due where it was, unlinked. A course moved *and*
+changed (another room) is not a move, so it counts as cancelled. An admin
+moving a manual event shifts its homework the same way
+(`shiftedDueDate`, `PUT /api/admin/events/:id`).
+
 ---
 
 ## apps/scraper
