@@ -2,10 +2,12 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { MANUAL_EVENT_SOURCE } from '@studysuite/shared'
 import {
+    assignments,
     eventLocations,
     eventStudentGroups,
     events,
     locations,
+    shiftedDueDate,
     studentGroups,
 } from '@studysuite/db'
 import { db } from '../../db.js'
@@ -197,6 +199,12 @@ app.openapi(
         if (invalid) return c.json(invalid, 400)
 
         const found = await db.transaction(async (tx) => {
+            const [before] = await tx
+                .select({ startDate: events.startDate })
+                .from(events)
+                .where(and(eq(events.id, id), eq(events.source, MANUAL_EVENT_SOURCE)))
+            if (!before) return false
+
             const updated = await tx
                 .update(events)
                 .set({
@@ -212,6 +220,16 @@ app.openapi(
             await tx.delete(eventStudentGroups).where(eq(eventStudentGroups.eventId, id))
             await tx.delete(eventLocations).where(eq(eventLocations.eventId, id))
             await insertRelations(tx, id, body)
+
+            // The row keeps its id, so the homework stays linked; its due date
+            // has to follow the new start by hand.
+            const newStart = new Date(body.startDate)
+            if (newStart.getTime() !== before.startDate.getTime()) {
+                await tx
+                    .update(assignments)
+                    .set({ dueDate: shiftedDueDate(before.startDate, newStart) })
+                    .where(eq(assignments.eventId, id))
+            }
             return true
         })
         if (!found) return c.json(notFound, 404)
