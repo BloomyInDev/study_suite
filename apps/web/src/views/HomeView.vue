@@ -140,6 +140,8 @@ watch(
                                 :event="currentOrNextEvent.event"
                                 :is-current="currentOrNextEvent.isCurrent"
                                 :now="now"
+                                :homework="assignmentsStore.forEvent(currentOrNextEvent.event.id)"
+                                @open="assignmentsStore.openDetail"
                             />
                             <NoEventsCard v-else />
                         </template>

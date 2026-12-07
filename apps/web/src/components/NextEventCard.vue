@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import type { Event } from '../lib/types.js'
+import type { Assignment, Event } from '../lib/types.js'
 import { formatTime, formatTimeUntil } from '../lib/date.js'
 
 const props = defineProps<{
     event: Event
     isCurrent: boolean
     now?: Date
+    /** The account's homework due at this course. */
+    homework?: Assignment[]
 }>()
+
+defineEmits<{ open: [a: Assignment] }>()
 </script>
 
 <template>
@@ -49,6 +53,28 @@ const props = defineProps<{
             >
                 <v-icon size="18" class="mr-2">mdi-map-marker</v-icon>
                 {{ event.rooms.map((r) => r.name).join(', ') }}
+            </div>
+            <div v-if="homework?.length" class="mt-3">
+                <div
+                    class="d-flex align-center mb-1"
+                    :class="isCurrent ? 'text-white' : 'text-medium-emphasis'"
+                >
+                    <v-icon size="18" class="mr-2">mdi-book-edit</v-icon>
+                    {{ homework.length }} devoir{{ homework.length > 1 ? 's' : '' }} pour ce cours
+                </div>
+                <div class="d-flex flex-wrap ga-1">
+                    <v-chip
+                        v-for="a in homework"
+                        :key="a.id"
+                        size="small"
+                        :variant="isCurrent ? 'outlined' : 'tonal'"
+                        :color="isCurrent ? 'white' : 'primary'"
+                        :prepend-icon="a.completedByMe ? 'mdi-check' : undefined"
+                        @click="$emit('open', a)"
+                    >
+                        {{ a.title }}
+                    </v-chip>
+                </div>
             </div>
         </v-card-text>
         <v-card-actions>
