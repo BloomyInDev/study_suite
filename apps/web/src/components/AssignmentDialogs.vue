@@ -18,6 +18,7 @@ const store = useAssignmentsStore()
     <AssignmentFormDialog
         v-model="store.formOpen"
         :editing="store.editing"
+        :from-event="store.fromEvent"
         @saved="store.upsert"
         @deleted="store.remove"
     />

@@ -13,6 +13,8 @@ import { fetchCourseTitles } from '../lib/course-titles.js'
 const props = defineProps<{
     modelValue: boolean
     editing?: Assignment | null
+    /** The course a new homework is added from: the form opens on it. */
+    fromEvent?: Event | null
 }>()
 const emit = defineEmits<{
     'update:modelValue': [v: boolean]
@@ -72,6 +74,17 @@ watch(
                 studentGroupId: props.editing.studentGroup.id,
                 eventId: props.editing.event?.id ?? null,
             }
+        } else if (props.fromEvent) {
+            const course = props.fromEvent
+            dueMode.value = 'event'
+            form.value = {
+                title: '',
+                subject: course.title,
+                description: '',
+                dueDate: toDatetimeLocal(course.start),
+                studentGroupId: groupCandidates()[0] ?? '',
+                eventId: course.id,
+            }
         } else {
             dueMode.value = 'date'
             const defaultGroup = groups.selectedGroups[0]?.id ?? groups.allGroups[0]?.id ?? ''
@@ -89,6 +102,22 @@ watch(
         }
     },
 )
+
+/**
+ * The groups a homework added from a course should go to, best first. The
+ * account's own class when the course is for it (a promo lecture is tagged on
+ * the promo, so the class is reached through its ancestors), then the groups
+ * the course is tagged with, which is what a teacher wants.
+ */
+function groupCandidates(): string[] {
+    const course = props.fromEvent
+    if (!course) return []
+    const courseGroups = course.groups.map((g) => g.id)
+    const own = groups.activeGroupIds.filter((id) =>
+        groups.withAncestors([id]).some((g) => courseGroups.includes(g)),
+    )
+    return [...own, ...courseGroups]
+}
 
 /**
  * The groups this account may add homework to, from the api: every group for
@@ -119,7 +148,7 @@ async function loadWritableGroups() {
     // A new assignment opens on a group the account may actually write to.
     const ids = groupItems.value.map((i) => i.value)
     if (!props.editing && !ids.includes(form.value.studentGroupId) && ids.length > 0) {
-        form.value.studentGroupId = ids[0]!
+        form.value.studentGroupId = groupCandidates().find((id) => ids.includes(id)) ?? ids[0]!
     }
 }
 
@@ -173,7 +202,10 @@ async function loadCourses() {
         // otherwise open on an id the autocomplete cannot name.
         const linked = form.value.eventId
         if (linked && !list.some((e) => e.id === linked)) {
-            const pinned = await eventsStore.fetchById(linked)
+            const pinned =
+                props.fromEvent?.id === linked
+                    ? props.fromEvent
+                    : await eventsStore.fetchById(linked)
             if (pinned) list.unshift(pinned)
         }
 

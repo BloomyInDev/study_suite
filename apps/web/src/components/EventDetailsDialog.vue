@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { inject, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import { groupLabel } from '../lib/group-label.js'
 import type { Event } from '../lib/types.js'
 import { formatFullDate } from '../lib/date.js'
 import { MAX_HIDDEN_COURSES } from '@studysuite/shared/hidden-courses'
 import { CAN_HIDE_COURSES, useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useNotificationsStore } from '../stores/notifications.js'
+import { useAssignmentsStore } from '../stores/assignments.js'
+import { useAuthStore } from '../stores/auth.js'
 
 const props = defineProps<{ event: Event }>()
 
 const canHide = inject(CAN_HIDE_COURSES, ref(false))
 const hiddenCourses = useHiddenCoursesStore()
 const notifs = useNotificationsStore()
+const auth = useAuthStore()
+const assignments = useAssignmentsStore()
+
+/** Same gate as the homework page's "Nouveau": an approved account with homework to read. */
+const canAddHomework = computed(() => assignments.available && (auth.isApproved || auth.isAdmin))
 
 function hideCourse(close: () => void) {
     if (!hiddenCourses.hide(props.event.title)) {
@@ -75,6 +82,21 @@ const groupAccentClass = (index: number): string => {
                     <div v-if="event.rooms.length > 0">
                         <strong>Salle :</strong> {{ event.rooms.map((r) => r.name).join(', ') }}
                     </div>
+                    <template v-if="canAddHomework">
+                        <v-divider class="my-3" />
+                        <div class="d-flex align-center">
+                            <strong>Devoirs</strong>
+                            <v-spacer />
+                            <v-btn
+                                color="primary"
+                                variant="tonal"
+                                size="small"
+                                prepend-icon="mdi-plus"
+                                text="Ajouter un devoir"
+                                @click="assignments.openCreate(event)"
+                            />
+                        </div>
+                    </template>
                 </v-card-text>
                 <v-card-actions>
                     <v-btn
