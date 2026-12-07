@@ -215,8 +215,17 @@ async function loadCourses() {
     }
 }
 
-const courseItems = computed(() =>
-    courses.value.map((e) => ({
+// The subject's own courses first: once one is picked, its other sessions
+// are what the picker is most likely opened for. The sort is stable, so each
+// half stays in date order.
+const courseItems = computed(() => {
+    const subject = form.value.subject.trim()
+    const sorted = subject
+        ? [...courses.value].sort(
+              (a, b) => Number(b.title === subject) - Number(a.title === subject),
+          )
+        : courses.value
+    return sorted.map((e) => ({
         value: e.id,
         title: e.title,
         subtitle: [
@@ -225,8 +234,22 @@ const courseItems = computed(() =>
         ]
             .filter(Boolean)
             .join(' · '),
-    })),
-)
+    }))
+})
+
+/**
+ * The session after the picked course: most homework is "pour la prochaine
+ * séance", set while sitting in this one. Each click moves one session on.
+ */
+const nextSession = computed(() => {
+    const picked = courses.value.find((e) => e.id === form.value.eventId)
+    if (!picked) return null
+    return (
+        courses.value
+            .filter((e) => e.title === picked.title && e.start > picked.start)
+            .sort((a, b) => a.start.getTime() - b.start.getTime())[0] ?? null
+    )
+})
 
 function onCourseSelected(id: string | null) {
     form.value.eventId = id
@@ -403,6 +426,18 @@ async function deleteAssignment() {
                             persistent-hint
                             @update:model-value="onCourseSelected"
                         />
+                    </v-col>
+
+                    <v-col v-if="dueMode === 'event' && nextSession" cols="12">
+                        <v-chip
+                            variant="outlined"
+                            size="small"
+                            prepend-icon="mdi-skip-next"
+                            @click="onCourseSelected(nextSession.id)"
+                        >
+                            Pour la séance suivante · {{ formatShortDay(nextSession.start) }}
+                            {{ formatTime(nextSession.start) }}
+                        </v-chip>
                     </v-col>
 
                     <v-col cols="12">
