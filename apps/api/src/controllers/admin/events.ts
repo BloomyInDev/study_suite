@@ -222,14 +222,18 @@ app.openapi(
             await insertRelations(tx, id, body)
 
             // The row keeps its id, so the homework stays linked; its due date
-            // has to follow the new start by hand.
+            // has to follow the new start by hand, and the name it keeps for
+            // when the event is gone has to follow a rename.
             const newStart = new Date(body.startDate)
-            if (newStart.getTime() !== before.startDate.getTime()) {
-                await tx
-                    .update(assignments)
-                    .set({ dueDate: shiftedDueDate(before.startDate, newStart) })
-                    .where(eq(assignments.eventId, id))
-            }
+            await tx
+                .update(assignments)
+                .set({
+                    eventTitle: body.title,
+                    ...(newStart.getTime() !== before.startDate.getTime()
+                        ? { dueDate: shiftedDueDate(before.startDate, newStart) }
+                        : {}),
+                })
+                .where(eq(assignments.eventId, id))
             return true
         })
         if (!found) return c.json(notFound, 404)

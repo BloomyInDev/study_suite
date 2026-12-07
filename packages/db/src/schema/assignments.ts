@@ -13,6 +13,12 @@ export const assignments = pgTable('assignments', {
         .notNull()
         .references(() => studentGroups.id, { onDelete: 'cascade' }),
     eventId: uuid('event_id').references(() => events.id, { onDelete: 'set null' }),
+    /**
+     * The linked course's title, kept for when the course leaves the planning:
+     * `event_id` is then NULL and this is all that names it. NULL for homework
+     * due at a date, or linked before the column existed and never since.
+     */
+    eventTitle: text('event_title'),
     createdById: uuid('created_by_id').references(() => users.id, { onDelete: 'set null' }),
     updatedById: uuid('updated_by_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
