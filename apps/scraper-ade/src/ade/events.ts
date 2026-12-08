@@ -1,7 +1,6 @@
-import type { ParsedEvent } from '@studysuite/shared'
+import type { Location, ParsedEvent } from '@studysuite/shared'
 import { parisDate } from '@studysuite/shared/time'
-import { categorizeLines, isPathLine, roomsWithPath } from '../parser/lines.js'
-import { isTeacherLine } from '../parser/teacher.js'
+import { categorizeLines, roomsIn, roomsWithPath } from '../parser/lines.js'
 import { PX_PER_DAY, type SquareEvent } from './planning.js'
 
 /**
@@ -78,7 +77,8 @@ export function toEvents(
         s.lines.map((l) => l.replace(/\u00a0/g, ' ').trim()).filter((l) => l.length > 0),
     )
     const knownRooms = roomsWithPath(lineSets.map((l) => l.slice(1).filter((x) => !HOURS.test(x))))
-    for (const room of roomsInUse) knownRooms.add(room)
+    // A room in use that this fetch never prints with a path: known, with no path to give.
+    for (const room of roomsInUse) if (!knownRooms.has(room)) knownRooms.set(room, '')
 
     return unique.flatMap((s, k) => {
         const lines = lineSets[k]!
@@ -105,8 +105,7 @@ export function toEvents(
         // slots, and lines after the last hours line, only add rooms: the
         // latter for every slot, since nothing says which one they belong to.
         const first = categorizeLines(slots[0]!.lines, knownRooms)
-        const extraRooms = (ls: string[]) =>
-            ls.filter((l) => !isPathLine(l) && !isTeacherLine(l)).map((name) => ({ name }))
+        const extraRooms = (ls: string[]) => roomsIn(ls, knownRooms)
         const trailing = extraRooms(pending)
         const roomsOf = (i: number) =>
             dedupeRooms([...(i === 0 ? first.rooms : extraRooms(slots[i]!.lines)), ...trailing])
@@ -132,7 +131,7 @@ export function toEvents(
     })
 }
 
-function dedupeRooms(rooms: { name: string }[]): { name: string }[] {
+function dedupeRooms(rooms: Location[]): Location[] {
     const seen = new Set<string>()
     return rooms.filter((r) => !seen.has(r.name) && seen.add(r.name))
 }
