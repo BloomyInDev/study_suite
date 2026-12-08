@@ -13,19 +13,37 @@ const PATH_REGEX = / \/ /
 export const isPathLine = (line: string): boolean => PATH_REGEX.test(line)
 
 /**
- * Rooms the planning names with their path line under them. A room drawn
- * *without* one reads like a group when the event has no teacher, so it helps
- * to know the name from elsewhere in the same fetch.
+ * Rooms the planning names with their path line under them, and that path. A
+ * room drawn *without* one reads like a group when the event has no teacher,
+ * so it helps to know the name from elsewhere in the same fetch, and the path
+ * it was printed with there.
  */
-export function roomsWithPath(lineSets: readonly string[][]): Set<string> {
-    const rooms = new Set<string>()
+export function roomsWithPath(lineSets: readonly string[][]): Map<string, string> {
+    const rooms = new Map<string, string>()
     for (const lines of lineSets) {
         lines.forEach((line, i) => {
             const next = lines[i + 1]
-            if (next !== undefined && isPathLine(next) && !isPathLine(line)) rooms.add(line)
+            if (next !== undefined && isPathLine(next) && !isPathLine(line)) rooms.set(line, next)
         })
     }
     return rooms
+}
+
+/**
+ * The rooms among some lines, each with the path line printed under it, or
+ * failing that the one it had elsewhere in the fetch. Path and teacher lines
+ * are skipped.
+ */
+export function roomsIn(
+    lines: readonly string[],
+    knownRooms: ReadonlyMap<string, string>,
+): Location[] {
+    return lines.flatMap((name, i) => {
+        if (isPathLine(name) || isTeacherLine(name)) return []
+        const next = lines[i + 1]
+        const path = next !== undefined && isPathLine(next) ? next : knownRooms.get(name)
+        return [path ? { name, path } : { name }]
+    })
 }
 
 /**
@@ -42,7 +60,7 @@ export function roomsWithPath(lineSets: readonly string[][]): Set<string> {
  */
 export function categorizeLines(
     middleLines: string[],
-    knownRooms: ReadonlySet<string>,
+    knownRooms: ReadonlyMap<string, string>,
 ): CategorizedLines {
     const teacherIdxs = middleLines.flatMap((l, i) => (isTeacherLine(l) ? [i] : []))
 
@@ -60,13 +78,16 @@ export function categorizeLines(
     }
 
     const keep = (l: string) => !isPathLine(l) && !isTeacherLine(l)
-    const roomLines = middleLines.slice(0, roomsEnd).filter(keep)
     const groupLines = middleLines.slice(groupsStart).filter(keep)
 
     return {
-        rooms: [...roomLines, ...groupLines.filter((l) => knownRooms.has(l))].map((name) => ({
-            name,
-        })),
+        rooms: [
+            ...roomsIn(middleLines.slice(0, roomsEnd), knownRooms),
+            ...roomsIn(
+                groupLines.filter((l) => knownRooms.has(l)),
+                knownRooms,
+            ),
+        ],
         teachers: teacherIdxs.map((i) => parseTeacherLine(middleLines[i]!)),
         groups: groupLines
             .filter((l) => !knownRooms.has(l))
