@@ -5,6 +5,7 @@ import type { Event } from '../lib/types.js'
 import CalendarEvent from './CalendarEvent.vue'
 import CurrentTimeLine from './CurrentTimeLine.vue'
 import {
+    dayFormat,
     nextDay,
     previousDay,
     skipSunday,
@@ -113,6 +114,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
             color="primary"
             :type="mobile ? 'day' : 'week'"
             :weekday-format="weekdayFormat"
+            :day-format="dayFormat"
             :weekdays="[1, 2, 3, 4, 5, 6]"
             :interval-format="formatInterval"
             :first-interval="7"
@@ -132,5 +134,13 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 <style scoped>
 .position-relative {
     position: relative;
+}
+
+/* The day button is a 40px circle sized for one or two digits: `08/12`
+   (see `dayFormat`) needs a pill. */
+:deep(.v-calendar-daily_head-day-label .v-icon-btn) {
+    width: auto;
+    padding-inline: 10px;
+    border-radius: 20px;
 }
 </style>
