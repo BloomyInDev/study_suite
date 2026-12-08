@@ -115,6 +115,10 @@ export const toIsoDateString = (date: Date): string => parisDayKey(date)
 export const weekdayFormat = (timestamp: { date: string }): string =>
     new Date(timestamp.date).toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' })
 
+/** `08/12`: the grid's day button, so the month shows next to the day. */
+export const dayFormat = (timestamp: { day: number; month: number }): string =>
+    `${String(timestamp.day).padStart(2, '0')}/${String(timestamp.month).padStart(2, '0')}`
+
 const isParisSunday = (date: Date): boolean => parisParts(date).weekday === 0
 
 export const nextDay = (date: Ref<Date>, increment: number): void => {
