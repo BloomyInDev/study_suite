@@ -1,6 +1,6 @@
 {
   "id": "7c7564f2-f3ac-4b59-bba4-b4f096d07c9d",
-  "prevId": "b59e15ef-b2f9-4601-8d7f-dde2d0c75610",
+  "prevId": "d6b1f72b-40ed-43c3-8dca-7fe34a5a3b6e",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1097,6 +1097,12 @@
         "event_id": {
           "name": "event_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_title": {
+          "name": "event_title",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
