@@ -6,6 +6,7 @@ import ReminderSettingsCard from '../components/ReminderSettingsCard.vue'
 import TeacherIdentityCard from '../components/TeacherIdentityCard.vue'
 import { API_URL } from '../lib/api-url'
 import { fetchCourseTitles } from '../lib/course-titles.js'
+import { saveMyStudentGroup } from '../lib/student-group.js'
 import { MAX_HIDDEN_COURSES } from '@studysuite/shared/hidden-courses'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useAuthStore } from '../stores/auth.js'
@@ -23,6 +24,11 @@ const hiddenCourses = useHiddenCoursesStore()
 const pickerOpen = ref(false)
 const savingGroup = ref(false)
 const classDraft = ref<string | null>(auth.user?.studentGroupId ?? null)
+// Follows the saved class, whether this page or StudentGroupDialog changed it.
+watch(
+    () => auth.user?.studentGroupId,
+    (id) => (classDraft.value = id ?? null),
+)
 
 // The student's own courses around today, so one can be hidden before it is
 // next on screen. A hidden title outside them stays listed, to be removed.
@@ -94,24 +100,13 @@ function linkIutUrl(): string {
 }
 
 async function saveClass() {
-    if (!classDraft.value) return
+    if (!classDraft.value || !auth.token) return
     savingGroup.value = true
     try {
-        const res = await fetch(`${API_URL}/api/auth/me/student-group`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
-            },
-            body: JSON.stringify({ studentGroupId: classDraft.value }),
-        })
-        if (!res.ok) {
-            notifs.error('Impossible de changer de groupe')
-            return
-        }
-        await auth.refresh()
-        classDraft.value = auth.user?.studentGroupId ?? null
+        auth.setAuth(auth.token, await saveMyStudentGroup(classDraft.value))
         notifs.success('Groupe mis à jour')
+    } catch {
+        notifs.error('Impossible de changer de groupe')
     } finally {
         savingGroup.value = false
     }

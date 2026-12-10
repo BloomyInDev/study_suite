@@ -636,6 +636,17 @@ A teacher has no class, so the views key on the account instead:
   device asks again. Move it to a nullable column (an additive migration) when
   that becomes a nuisance.
 
+### Students left on their promo
+
+An IUT sign-in knows the year but not the TD group, so the mapping anchors the
+student on the promo, where only promo-wide courses show. `StudentGroupDialog.vue`
+asks such a student for their group once the fresh profile is in, through the
+same `PATCH /api/auth/me/student-group` as `/profile`. It opens when a visible
+group lies at least two levels under the class in use (promo, hidden semester,
+TD group), so a student on `S3` is not pushed towards `S3a`. "Plus tard" stores
+a timestamp per account in `localStorage` (`study_suite_group_prompt_snoozed`)
+and the dialog comes back 7 days later.
+
 ### Deploys and open tabs
 
 Every route is a lazy chunk named by its hash, and a deploy replaces them all.
