@@ -5,10 +5,16 @@ import type { Event } from '../lib/types.js'
 import { formatTime } from '../lib/date.js'
 import { scrapedColor, textOn } from '@studysuite/shared/color'
 import EventDetailsDialog from './EventDetailsDialog.vue'
+import { useAssignmentsStore } from '../stores/assignments.js'
 
 const props = defineProps<{ event: { color?: string; name?: string; full?: Event } }>()
 
 const eventFull = computed<Event>(() => props.event.full!)
+
+const assignments = useAssignmentsStore()
+/** The account's homework due at this course, for the badge. */
+const homework = computed(() => assignments.forEvent(eventFull.value.id))
+const homeworkDone = computed(() => homework.value.every((a) => a.completedByMe))
 
 // The comparison view hands out a theme name per group on purpose; only a
 // scraped `#rrggbb` bypasses Vuetify's palette.
@@ -30,8 +36,20 @@ const customStyle = computed(() =>
                 link
             >
                 <v-card-text class="pa-1">
-                    <div class="text-caption font-weight-bold event-line">
-                        {{ formatTime(eventFull.start) }} - {{ formatTime(eventFull.end) }}
+                    <div class="text-caption font-weight-bold d-flex align-center">
+                        <span class="event-line flex-grow-1">
+                            {{ formatTime(eventFull.start) }} - {{ formatTime(eventFull.end) }}
+                        </span>
+                        <span
+                            v-if="homework.length > 0"
+                            class="homework-badge"
+                            :title="`${homework.length} devoir${homework.length > 1 ? 's' : ''} pour ce cours`"
+                        >
+                            <v-icon size="12">{{
+                                homeworkDone ? 'mdi-book-check' : 'mdi-book-edit'
+                            }}</v-icon>
+                            {{ homework.length }}
+                        </span>
                     </div>
                     <div class="text-body-2 event-line">{{ props.event.name }}</div>
                     <div class="text-caption event-line event-detail event-detail-1">
@@ -54,6 +72,18 @@ const customStyle = computed(() =>
 <style scoped>
 .event-card {
     overflow: hidden;
+}
+
+.homework-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    flex-shrink: 0;
+    margin-left: 2px;
+    padding: 0 4px;
+    border-radius: 999px;
+    /* Over the course's own colour, whatever it is: darken it, keep its text colour. */
+    background: rgba(0, 0, 0, 0.18);
 }
 
 .event-line {

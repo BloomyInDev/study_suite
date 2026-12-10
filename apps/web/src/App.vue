@@ -13,6 +13,8 @@ import { useAdminModeStore } from './stores/admin-mode.js'
 import TermsBanner from './components/TermsBanner.vue'
 import StudentGroupDialog from './components/StudentGroupDialog.vue'
 import TeacherIdentityDialog from './components/TeacherIdentityDialog.vue'
+import AssignmentDialogs from './components/AssignmentDialogs.vue'
+import { useAssignmentsStore } from './stores/assignments.js'
 import { usePageSeo } from './lib/seo.js'
 import { adminMenus } from './lib/admin-nav.js'
 
@@ -28,6 +30,9 @@ const reminders = useRemindersStore()
 const hiddenCourses = useHiddenCoursesStore()
 const terms = useTermsStore()
 const adminMode = useAdminModeStore()
+// Created here so the homework loads once for every page, and reloads as the
+// account's groups settle (see stores/assignments.ts).
+const assignments = useAssignmentsStore()
 const adminNav = computed(() => adminMenus(providersStore.iutLabel))
 
 // The admin pages need admin mode (router guard). Leaving the mode while on one
@@ -273,6 +278,7 @@ const navItems = [
         <TermsBanner />
         <TeacherIdentityDialog />
         <StudentGroupDialog />
+        <AssignmentDialogs v-if="assignments.available" />
 
         <template v-for="notif in notifs.notifications" :key="notif.id">
             <v-snackbar

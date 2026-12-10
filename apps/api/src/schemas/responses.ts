@@ -142,6 +142,11 @@ export const AssignmentDtoSchema = z
             })
             .nullable()
             .openapi({ description: 'The course this assignment was set in, when it is known' }),
+        removedCourseTitle: z.string().nullable().openapi({
+            description:
+                'The title of the course this was due at, once that course has left the planning (cancelled, or moved and changed). Null while it is linked, and for homework due at a plain date',
+            example: null,
+        }),
         createdBy: z
             .object({
                 id: uuid('7b3d5f1a-9c2e-4b6d-8f0a-1c3e5a7b9d1f'),

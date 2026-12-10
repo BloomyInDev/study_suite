@@ -95,6 +95,19 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
                         {{ assignment.event.title }}
                     </v-chip>
                     <v-chip
+                        v-else-if="assignment.removedCourseTitle"
+                        color="warning"
+                        variant="tonal"
+                        size="small"
+                        prepend-icon="mdi-calendar-remove"
+                    >
+                        {{ assignment.removedCourseTitle }} : cours retiré du planning
+                        <v-tooltip activator="parent" location="top" max-width="280">
+                            Ce cours a été annulé ou déplacé. Le devoir reste dû à la date prévue :
+                            vérifiez avec l'enseignant.
+                        </v-tooltip>
+                    </v-chip>
+                    <v-chip
                         v-if="assignment.createdBy?.isTeacher"
                         color="teal-darken-2"
                         variant="flat"

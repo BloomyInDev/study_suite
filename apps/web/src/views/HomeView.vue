@@ -1,19 +1,17 @@
 <script setup lang="ts">
-import { API_URL } from '../lib/api-url'
-import { authHeaders } from '../lib/auth-headers.js'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useGroupsStore } from '../stores/groups.js'
 import { useEventsStore } from '../stores/events.js'
 import { useAuthStore } from '../stores/auth.js'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
+import { useAssignmentsStore } from '../stores/assignments.js'
 import { addParisDays, mondayOfWeek } from '../lib/date.js'
-import type { Event, Assignment } from '../lib/types.js'
+import type { Event } from '../lib/types.js'
 import NoGroupsCard from '../components/NoGroupsCard.vue'
 import NextEventCard from '../components/NextEventCard.vue'
 import NoEventsCard from '../components/NoEventsCard.vue'
 import AssignmentCard from '../components/AssignmentCard.vue'
-import AssignmentDetailDialog from '../components/AssignmentDetailDialog.vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
 import WeekStatsCard from '../components/WeekStatsCard.vue'
 import FreeRoomsCard from '../components/FreeRoomsCard.vue'
@@ -23,20 +21,16 @@ const groupStore = useGroupsStore()
 const eventsStore = useEventsStore()
 const auth = useAuthStore()
 const hiddenCourses = useHiddenCoursesStore()
+const assignmentsStore = useAssignmentsStore()
 
 const events = ref<Event[]>([])
-const assignments = ref<Assignment[]>([])
 const loading = ref(true)
 const now = ref(new Date())
 const pickerOpen = ref(false)
-const detailOpen = ref(false)
-const viewingAssignment = ref<Assignment | null>(null)
 let intervalId: ReturnType<typeof setInterval> | null = null
 
-/** Whether the homework card has anything to ask for: a class, or being a teacher. */
-const showAssignments = computed(
-    () => auth.isAuthenticated && (auth.isTeacher || groupStore.effectiveGroupIds.length > 0),
-)
+/** Whether the homework card has anything to show: a class, or being a teacher. */
+const showAssignments = computed(() => assignmentsStore.available)
 
 // Two cards side by side in one row make the row as tall as the taller one,
 // leaving a hole under the shorter. So from lg up each column is its own
@@ -64,38 +58,10 @@ async function load() {
         // A linked teacher follows their own timetable. The card only looks at
         // this week (endOfWeek), so this week's events are all it needs.
         const teacherId = auth.ownTeacherId
-        const promises: Promise<void>[] = [
-            (teacherId
-                ? eventsStore.fetchTeacherWeekEvents(teacherId, new Date())
-                : eventsStore.fetchUpcoming(groupStore.effectiveGroupIds, 10, hiddenCourses.titles)
-            ).then((e) => {
-                events.value = e ?? []
-            }),
-        ]
-        if (showAssignments.value) {
-            const from = new Date()
-            const cutoff = new Date(from)
-            cutoff.setDate(cutoff.getDate() + 14)
-            // The api sorts oldest first, so without `from` the whole backlog
-            // of past homework came back ahead of what is still due.
-            // A teacher names no group: the api answers with all they may read.
-            const params = new URLSearchParams({
-                ...(auth.isTeacher ? {} : { groupIds: groupStore.effectiveGroupIds.join(',') }),
-                from: from.toISOString(),
-                to: cutoff.toISOString(),
-            })
-            promises.push(
-                fetch(`${API_URL}/api/assignments?${params}`, {
-                    headers: authHeaders(),
-                })
-                    .then((r) => (r.ok ? r.json() : { data: [] }))
-                    .then((body: { data: Assignment[] }) => {
-                        assignments.value = body.data
-                    })
-                    .catch(() => {}),
-            )
-        }
-        await Promise.all(promises)
+        const list = await (teacherId
+            ? eventsStore.fetchTeacherWeekEvents(teacherId, new Date())
+            : eventsStore.fetchUpcoming(groupStore.effectiveGroupIds, 10, hiddenCourses.titles))
+        events.value = list ?? []
     } finally {
         loading.value = false
     }
@@ -129,9 +95,16 @@ const currentOrNextEvent = computed(() => {
     return null
 })
 
-const upcomingAssignments = computed(() =>
-    assignments.value.filter((a) => new Date(a.dueDate) >= now.value),
-)
+/** The next two weeks: further out is for the homework page. */
+const HOME_HOMEWORK_DAYS = 14
+
+const upcomingAssignments = computed(() => {
+    const cutoff = now.value.getTime() + HOME_HOMEWORK_DAYS * 86_400_000
+    return assignmentsStore.items.filter((a) => {
+        const due = new Date(a.dueDate).getTime()
+        return due >= now.value.getTime() && due <= cutoff
+    })
+})
 
 /** The homepage lists what is left to do; the homework page shows everything. */
 const todoAssignments = computed(() =>
@@ -145,27 +118,6 @@ watch(
     () => `${groupStore.effectiveGroupIds.join(',')}|${hiddenCourses.key}|${auth.ownTeacherId}`,
     () => void load(),
 )
-
-function openDetail(a: Assignment) {
-    viewingAssignment.value = a
-    detailOpen.value = true
-}
-
-async function toggleDone(a: Assignment, done: boolean) {
-    const method = done ? 'POST' : 'DELETE'
-    const res = await fetch(`${API_URL}/api/assignments/${a.id}/complete`, {
-        method,
-        headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` },
-    })
-    if (!res.ok) return
-    const body = (await res.json()) as { data: { completedByMe: boolean; completionCount: number } }
-    const idx = assignments.value.findIndex((x) => x.id === a.id)
-    if (idx >= 0) {
-        const updated = { ...assignments.value[idx], ...body.data }
-        assignments.value[idx] = updated
-        if (viewingAssignment.value?.id === updated.id) viewingAssignment.value = updated
-    }
-}
 </script>
 
 <template>
@@ -188,6 +140,8 @@ async function toggleDone(a: Assignment, done: boolean) {
                                 :event="currentOrNextEvent.event"
                                 :is-current="currentOrNextEvent.isCurrent"
                                 :now="now"
+                                :homework="assignmentsStore.forEvent(currentOrNextEvent.event.id)"
+                                @open="assignmentsStore.openDetail"
                             />
                             <NoEventsCard v-else />
                         </template>
@@ -205,8 +159,13 @@ async function toggleDone(a: Assignment, done: boolean) {
                                     {{ doneCount }} déjà fait{{ doneCount > 1 ? 's' : '' }}
                                 </v-card-subtitle>
                             </v-card-item>
+                            <v-progress-linear
+                                v-if="assignmentsStore.loading && todoAssignments.length === 0"
+                                indeterminate
+                                color="primary"
+                            />
                             <v-card-text
-                                v-if="todoAssignments.length === 0"
+                                v-else-if="todoAssignments.length === 0"
                                 class="text-medium-emphasis d-flex align-center"
                             >
                                 <v-icon color="success" class="mr-2"
@@ -220,8 +179,8 @@ async function toggleDone(a: Assignment, done: boolean) {
                                     :key="a.id"
                                     :assignment="a"
                                     compact
-                                    @click="openDetail(a)"
-                                    @toggle="toggleDone(a, $event)"
+                                    @click="assignmentsStore.openDetail(a)"
+                                    @toggle="assignmentsStore.toggleDone(a, $event)"
                                 />
                             </v-list>
                             <v-card-actions>
@@ -243,11 +202,5 @@ async function toggleDone(a: Assignment, done: boolean) {
                 </div>
             </v-col>
         </v-row>
-
-        <AssignmentDetailDialog
-            v-model="detailOpen"
-            :assignment="viewingAssignment"
-            @toggle="viewingAssignment && toggleDone(viewingAssignment, $event)"
-        />
     </v-container>
 </template>

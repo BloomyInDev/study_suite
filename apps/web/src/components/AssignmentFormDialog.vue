@@ -13,6 +13,8 @@ import { fetchCourseTitles } from '../lib/course-titles.js'
 const props = defineProps<{
     modelValue: boolean
     editing?: Assignment | null
+    /** The course a new homework is added from: the form opens on it. */
+    fromEvent?: Event | null
 }>()
 const emit = defineEmits<{
     'update:modelValue': [v: boolean]
@@ -72,6 +74,17 @@ watch(
                 studentGroupId: props.editing.studentGroup.id,
                 eventId: props.editing.event?.id ?? null,
             }
+        } else if (props.fromEvent) {
+            const course = props.fromEvent
+            dueMode.value = 'event'
+            form.value = {
+                title: '',
+                subject: course.title,
+                description: '',
+                dueDate: toDatetimeLocal(course.start),
+                studentGroupId: groupCandidates()[0] ?? '',
+                eventId: course.id,
+            }
         } else {
             dueMode.value = 'date'
             const defaultGroup = groups.selectedGroups[0]?.id ?? groups.allGroups[0]?.id ?? ''
@@ -89,6 +102,22 @@ watch(
         }
     },
 )
+
+/**
+ * The groups a homework added from a course should go to, best first. The
+ * account's own class when the course is for it (a promo lecture is tagged on
+ * the promo, so the class is reached through its ancestors), then the groups
+ * the course is tagged with, which is what a teacher wants.
+ */
+function groupCandidates(): string[] {
+    const course = props.fromEvent
+    if (!course) return []
+    const courseGroups = course.groups.map((g) => g.id)
+    const own = groups.activeGroupIds.filter((id) =>
+        groups.withAncestors([id]).some((g) => courseGroups.includes(g)),
+    )
+    return [...own, ...courseGroups]
+}
 
 /**
  * The groups this account may add homework to, from the api: every group for
@@ -119,7 +148,7 @@ async function loadWritableGroups() {
     // A new assignment opens on a group the account may actually write to.
     const ids = groupItems.value.map((i) => i.value)
     if (!props.editing && !ids.includes(form.value.studentGroupId) && ids.length > 0) {
-        form.value.studentGroupId = ids[0]!
+        form.value.studentGroupId = groupCandidates().find((id) => ids.includes(id)) ?? ids[0]!
     }
 }
 
@@ -173,7 +202,10 @@ async function loadCourses() {
         // otherwise open on an id the autocomplete cannot name.
         const linked = form.value.eventId
         if (linked && !list.some((e) => e.id === linked)) {
-            const pinned = await eventsStore.fetchById(linked)
+            const pinned =
+                props.fromEvent?.id === linked
+                    ? props.fromEvent
+                    : await eventsStore.fetchById(linked)
             if (pinned) list.unshift(pinned)
         }
 
@@ -183,8 +215,17 @@ async function loadCourses() {
     }
 }
 
-const courseItems = computed(() =>
-    courses.value.map((e) => ({
+// The subject's own courses first: once one is picked, its other sessions
+// are what the picker is most likely opened for. The sort is stable, so each
+// half stays in date order.
+const courseItems = computed(() => {
+    const subject = form.value.subject.trim()
+    const sorted = subject
+        ? [...courses.value].sort(
+              (a, b) => Number(b.title === subject) - Number(a.title === subject),
+          )
+        : courses.value
+    return sorted.map((e) => ({
         value: e.id,
         title: e.title,
         subtitle: [
@@ -193,8 +234,22 @@ const courseItems = computed(() =>
         ]
             .filter(Boolean)
             .join(' · '),
-    })),
-)
+    }))
+})
+
+/**
+ * The session after the picked course: most homework is "pour la prochaine
+ * séance", set while sitting in this one. Each click moves one session on.
+ */
+const nextSession = computed(() => {
+    const picked = courses.value.find((e) => e.id === form.value.eventId)
+    if (!picked) return null
+    return (
+        courses.value
+            .filter((e) => e.title === picked.title && e.start > picked.start)
+            .sort((a, b) => a.start.getTime() - b.start.getTime())[0] ?? null
+    )
+})
 
 function onCourseSelected(id: string | null) {
     form.value.eventId = id
@@ -371,6 +426,18 @@ async function deleteAssignment() {
                             persistent-hint
                             @update:model-value="onCourseSelected"
                         />
+                    </v-col>
+
+                    <v-col v-if="dueMode === 'event' && nextSession" cols="12">
+                        <v-chip
+                            variant="outlined"
+                            size="small"
+                            prepend-icon="mdi-skip-next"
+                            @click="onCourseSelected(nextSession.id)"
+                        >
+                            Pour la séance suivante · {{ formatShortDay(nextSession.start) }}
+                            {{ formatTime(nextSession.start) }}
+                        </v-chip>
                     </v-col>
 
                     <v-col cols="12">

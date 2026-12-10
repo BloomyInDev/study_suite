@@ -5,6 +5,7 @@ import {
     assignments,
     eventStudentGroups,
     eventTeachers,
+    events,
     userStudents,
     userTeachers,
 } from '@studysuite/db'
@@ -79,6 +80,21 @@ function authorRef(user: { id: string; identities: IdentitySummary[] } | null) {
 
 type AssignmentRow = Awaited<ReturnType<typeof fetchAssignment>>
 
+const UNKNOWN_EVENT = { error: { code: 'BAD_REQUEST', message: 'No such course' } }
+
+/**
+ * The title to keep in `event_title` for a course being linked, so the
+ * homework can still name it once the course leaves the planning. Undefined
+ * when the course does not exist.
+ */
+async function courseTitle(eventId: string): Promise<string | undefined> {
+    const [row] = await db
+        .select({ title: events.title })
+        .from(events)
+        .where(eq(events.id, eventId))
+    return row?.title
+}
+
 async function fetchAssignment(id: string) {
     return db.query.assignments.findFirst({
         where: (a, { eq }) => eq(a.id, id),
@@ -99,6 +115,9 @@ export function assignmentToDto(row: NonNullable<AssignmentRow>, myUserId: strin
             displayName: row.studentGroup.displayName,
         },
         event: row.event ? { id: row.event.id, title: row.event.title } : null,
+        // The link is gone (ON DELETE SET NULL) but the name was kept: the
+        // course was cancelled, or moved in a way the scraper could not follow.
+        removedCourseTitle: row.eventId ? null : row.eventTitle,
         createdBy: row.createdBy
             ? { ...authorRef(row.createdBy)!, isTeacher: !!row.createdBy.teacherProfile }
             : null,
@@ -327,6 +346,7 @@ app.openapi(
         },
         responses: {
             201: dataResponse(AssignmentDtoSchema, 'Created'),
+            400: errorResponse('No such course'),
             401: errorResponse('Unauthorized'),
             403: errorResponse('Forbidden'),
         },
@@ -341,6 +361,8 @@ app.openapi(
         if (!(await canWrite(payload.sub, asAdmin(c), body.studentGroupId))) {
             return c.json({ error: { code: 'FORBIDDEN', message: 'Access denied' } }, 403)
         }
+        const eventTitle = body.eventId ? await courseTitle(body.eventId) : undefined
+        if (body.eventId && eventTitle === undefined) return c.json(UNKNOWN_EVENT, 400)
 
         const [created] = await db
             .insert(assignments)
@@ -351,6 +373,7 @@ app.openapi(
                 dueDate: body.dueDate,
                 studentGroupId: body.studentGroupId,
                 eventId: body.eventId,
+                eventTitle,
                 createdById: payload.sub,
             })
             .returning({ id: assignments.id })
@@ -374,6 +397,7 @@ app.openapi(
         },
         responses: {
             200: dataResponse(AssignmentDtoSchema, 'Updated'),
+            400: errorResponse('No such course'),
             401: errorResponse('Unauthorized'),
             403: errorResponse('Forbidden'),
             404: errorResponse('Not found'),
@@ -410,9 +434,21 @@ app.openapi(
             )
         }
 
+        // Linking a course keeps its name. Unlinking clears it, so homework
+        // moved to a plain date does not read as a cancelled course; but a
+        // `null` that changes nothing (homework whose course was removed,
+        // edited for its text) must not lose it.
+        let eventTitle: string | null | undefined
+        if (body.eventId) {
+            eventTitle = await courseTitle(body.eventId)
+            if (eventTitle === undefined) return c.json(UNKNOWN_EVENT, 400)
+        } else if (body.eventId === null && existing.eventId !== null) {
+            eventTitle = null
+        }
+
         await db
             .update(assignments)
-            .set({ ...body, updatedById: payload.sub, updatedAt: new Date() })
+            .set({ ...body, eventTitle, updatedById: payload.sub, updatedAt: new Date() })
             .where(eq(assignments.id, id))
 
         const row = await fetchAssignment(id)

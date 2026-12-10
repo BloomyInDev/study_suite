@@ -65,6 +65,8 @@ export interface Assignment {
     dueDate: string
     studentGroup: { id: string; internalName: string; displayName?: string | null }
     event: { id: string; title: string } | null
+    /** The course it was due at, once that course has left the planning. */
+    removedCourseTitle: string | null
     /** `isTeacher`: only teachers, or an admin with admin mode on, may change it. */
     createdBy: { id: string; displayName: string; isTeacher: boolean } | null
     updatedBy: { id: string; displayName: string } | null

@@ -68,6 +68,15 @@ function formatAbsolute(iso: string) {
                     {{ formatAbsolute(assignment.dueDate) }}
                 </v-tooltip>
             </v-chip>
+            <v-chip
+                v-if="assignment.removedCourseTitle"
+                size="x-small"
+                color="warning"
+                variant="tonal"
+                prepend-icon="mdi-calendar-remove"
+            >
+                Cours retiré
+            </v-chip>
             <v-chip size="x-small" variant="tonal" prepend-icon="mdi-account-group">
                 {{ groupLabel(assignment.studentGroup) }}
             </v-chip>
