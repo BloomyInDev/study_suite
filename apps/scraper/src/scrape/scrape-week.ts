@@ -1,5 +1,5 @@
 import type { Page } from 'playwright'
-import { applyWeekEvents, createDb, insertAllChanges } from '@studysuite/db'
+import { applyWeekEvents, createDb, insertAllChanges, updateLocationPaths } from '@studysuite/db'
 import type { WeekDiff } from '@studysuite/db'
 import type { ParsedEvent } from '@studysuite/shared'
 import { parisDate } from '@studysuite/shared/time'
@@ -44,6 +44,8 @@ async function scrapeWeek(
 
     const weekMonday = parseWeekMonday(weekDates)
     const diff = await applyWeekEvents(db, weekMonday, parsed)
+    // After reconciling, so the rooms this week's new events brought exist.
+    await updateLocationPaths(db, parsed)
     console.log(
         `[scraper]   Week ${weekDates[0] ?? '?'}: +${diff.added.length} -${diff.removed.length} ~${diff.updated.length}`,
     )

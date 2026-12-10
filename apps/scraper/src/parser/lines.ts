@@ -42,9 +42,12 @@ export function categorizeLines(
         }
     }
 
-    const roomLines = middleLines
-        .slice(0, roomsEnd)
-        .filter((l) => !isPathLine(l) && !isTeacherLine(l))
+    // Each room with the path line printed under it, when there is one.
+    const roomLines: Location[] = middleLines.slice(0, roomsEnd).flatMap((name, i) => {
+        if (isPathLine(name) || isTeacherLine(name)) return []
+        const next = middleLines[i + 1]
+        return [next !== undefined && isPathLine(next) ? { name, path: next } : { name }]
+    })
 
     const teachers: Teacher[] = teacherIdxs.map((i) => parseTeacherLine(middleLines[i]!))
 
@@ -72,7 +75,7 @@ export function categorizeLines(
         console.warn(`[parser] "${line}" is not a known group, reading it as a room`)
     }
 
-    const rooms: Location[] = [...roomLines, ...reclassified].map((name) => ({ name }))
+    const rooms: Location[] = [...roomLines, ...reclassified.map((name) => ({ name }))]
 
     return { rooms, teachers, groups }
 }

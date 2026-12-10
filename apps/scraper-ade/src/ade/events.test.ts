@@ -4,6 +4,8 @@ import { toEvents } from './events.js'
 import type { SquareEvent } from './planning.js'
 
 const PATH = 'Montpellier / IUT Montpellier - Sète : Site de Mtp / K / 1'
+const PATH_K0 = 'Montpellier / IUT Montpellier - Sète : Site de Mtp / K / 0'
+const PATH_B = 'Montpellier / IUT Montpellier - Sète : Site de Mtp / B / 0'
 const columns = ['2026-09-28', '2026-09-29', '2026-09-30']
 
 const square = (over: Partial<SquareEvent> = {}): SquareEvent => ({
@@ -35,7 +37,7 @@ describe('toEvents', () => {
             title: 'Communication professionnelle',
             startDate: new Date('2026-09-28T06:00:00Z'),
             endDate: new Date('2026-09-28T07:30:00Z'),
-            rooms: [{ name: 'K018' }],
+            rooms: [{ name: 'K018', path: PATH }],
             teachers: [{ lastName: 'BAHRI', firstName: 'Delphine' }],
             groups: [{ internalName: 'Q4' }],
             color: '#ffe045',
@@ -95,7 +97,7 @@ describe('toEvents', () => {
             [
                 new Date('2026-09-28T06:00:00Z'),
                 new Date('2026-09-28T08:00:00Z'),
-                [{ name: 'K212' }],
+                [{ name: 'K212', path: PATH }],
             ],
             [
                 new Date('2026-09-28T08:00:00Z'),
@@ -115,15 +117,18 @@ describe('toEvents', () => {
             lines: [
                 'Env. Sévère TD B',
                 'B014 TD',
-                PATH,
+                PATH_B,
                 'AUGEREAU   FRANCK',
                 'Groupe B',
                 '08h00 - 09h30',
                 'B009 TD',
-                PATH,
+                PATH_B,
             ],
         })
-        expect(e.rooms).toEqual([{ name: 'B014 TD' }, { name: 'B009 TD' }])
+        expect(e.rooms).toEqual([
+            { name: 'B014 TD', path: PATH_B },
+            { name: 'B009 TD', path: PATH_B },
+        ])
         expect(e.groups).toEqual([{ internalName: 'Groupe B' }])
         expect(e.endDate).toEqual(new Date('2026-09-28T07:30:00Z'))
     })
@@ -152,18 +157,20 @@ describe('toEvents', () => {
                 '08h00 - 09h30',
             ],
         })
+        // No path, and none known from elsewhere: the room gets none.
         expect(e.rooms).toEqual([{ name: 'Cours en ligne (CEL) IUTMS' }])
         expect(e.groups).toEqual([{ internalName: 'A1-Semestre-1' }])
     })
 
     it('reads a trailing room without its path line as a room when it is known as one', () => {
         // No teacher: the boundary falls after the last path line, so K131
-        // would read as a group, but another event names it with its path.
+        // would read as a group, but another event names it with its path,
+        // and that path is the one it gets.
         const events = toEvents(
             [
                 square({
                     eventId: 1,
-                    lines: ['Tutorat', 'K116', PATH, 'K131', 'S4', '17h30 - 18h30'],
+                    lines: ['Tutorat', 'K016', PATH_K0, 'K131', 'S4', '17h30 - 18h30'],
                 }),
                 square({
                     eventId: 2,
@@ -173,7 +180,10 @@ describe('toEvents', () => {
             ],
             columns,
         )
-        expect(events[0]!.rooms).toEqual([{ name: 'K116' }, { name: 'K131' }])
+        expect(events[0]!.rooms).toEqual([
+            { name: 'K016', path: PATH_K0 },
+            { name: 'K131', path: PATH },
+        ])
         expect(events[0]!.groups).toEqual([{ internalName: 'S4' }])
     })
 

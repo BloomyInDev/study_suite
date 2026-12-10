@@ -1,4 +1,4 @@
-import { applyWeekEvents, createDb, insertAllChanges } from '@studysuite/db'
+import { applyWeekEvents, createDb, insertAllChanges, updateLocationPaths } from '@studysuite/db'
 import type { WeekDiff } from '@studysuite/db'
 import type { ParsedEvent } from '@studysuite/shared'
 import { addParisDays, parisDayKey, parisWeekStart } from '@studysuite/shared/time'
@@ -156,6 +156,10 @@ export async function scrapePlanning(
             )
         }
     }
+
+    // Every room of the run exists by now, the ones its new events brought included.
+    const paths = await updateLocationPaths(db, events)
+    if (paths) console.log(`[scraper] Room paths: ${paths} updated`)
 
     // One batch, after every week: cross-week move detection needs to compare
     // removals and additions from different weeks against each other.

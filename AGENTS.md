@@ -110,7 +110,7 @@ mapping `ENV_VAR_NAME` to `dot.path`. Both `apps/api` and `apps/scraper` use it.
 | Table                       | Purpose                                           |
 | --------------------------- | ------------------------------------------------- |
 | `events`                    | Scraped course events (title, startDate, endDate) |
-| `locations`                 | Room names                                        |
+| `locations`                 | Room names, and where each is (`path`)            |
 | `teachers`                  | Teacher first/last name                           |
 | `student_groups`            | Group internal names (e.g. `BUT3-A`)              |
 | `student_group_memberships` | Parent/child hierarchy between groups             |
@@ -214,7 +214,8 @@ Middle lines are categorized:
 - **Teacher**: matches `UPPERCASE_LAST   TitleCase_First`, a 3-space separator after
   NBSP normalization. Regex:
   `/^[A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ' \-]*   [A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ' \-]*$/`
-- **Path line**: contains `/`. Building hierarchy, discarded
+- **Path line**: contains `/`. Building hierarchy, kept as the `path` of the room
+  line above it (see [Room paths](#room-paths))
 - **Room**: lines before the first teacher that are not path lines
 - **Group**: lines after the last teacher that are not path lines
 
@@ -261,6 +262,32 @@ scrapes every department in it.
   the same hours on each day (refused if not aligned on columns). A second
   hours line is a room change mid-course: one event per hours line. Room lines
   after the last hours line are added to the event.
+
+### Room paths
+
+The planning prints a path line under most rooms:
+`Montpellier / IUT Montpellier - Sète : Site de Mtp / K / 1`, city, site,
+building, floor. Both scrapers keep it as the room's `path`, and
+`locations.path` stores it raw. `parseRoomPath()`
+(`@studysuite/shared/room-path`) reads it.
+
+- **The shape varies**, being typed by hand in ADE: two segments for a site with
+  no building (`Sète / Pôle Universitaire Michèle Weil`), three with no city
+  (`ENSCM / Bât F / RdC`), and the floor written `0`, `RdC`, `Rdc` or left empty.
+  Store the raw line and fix the parser, never the column.
+- **Written in a pass of its own**, `updateLocationPaths`, after reconciling: once
+  per run for scraper-ade, once per week for the Prose scraper.
+  `applyWeekEvents` only writes the rooms of events it inserts, and nearly every
+  event is untouched on an ordinary run.
+- **Never written back to null.** Some events print a room without its path;
+  that is not the room moving. A room printed with a new path gets it.
+- **Not part of an event's identity.** `relKey` keys on room names, so a path
+  appearing or changing reconciles nothing and adds nothing to `event_changes`.
+- **ADE wins over the room's name.** When the code in a name disagrees with the
+  path (`A101` is on the RDC according to ADE), the path is right. The name only
+  places a room ADE prints no path for, or fills an empty floor.
+- In the 2026-27 year, 212 of 236 rooms have a path, exactly one each. The rest
+  are online slots, placeholders (`Salle indéterminée`) and outside places.
 
 ---
 

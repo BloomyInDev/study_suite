@@ -2,6 +2,13 @@ import { z } from 'zod'
 
 export const LocationSchema = z.object({
     name: z.string(),
+    /**
+     * The line the planning prints under the room, `City / Site / Building /
+     * Floor` (see `parseRoomPath`). Absent when the planning printed none for
+     * this event. It describes the room, not the event: it never counts when
+     * telling events apart.
+     */
+    path: z.string().optional(),
 })
 
 export const TeacherSchema = z.object({

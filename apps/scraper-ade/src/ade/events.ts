@@ -1,7 +1,6 @@
-import type { ParsedEvent } from '@studysuite/shared'
+import type { Location, ParsedEvent } from '@studysuite/shared'
 import { parisDate } from '@studysuite/shared/time'
-import { categorizeLines, isPathLine, roomsWithPath } from '../parser/lines.js'
-import { isTeacherLine } from '../parser/teacher.js'
+import { categorizeLines, roomsIn, roomsWithPath } from '../parser/lines.js'
 import { PX_PER_DAY, type SquareEvent } from './planning.js'
 
 /**
@@ -95,8 +94,7 @@ export function toEvents(squares: readonly SquareEvent[], columns: readonly stri
         // slots, and lines after the last hours line, only add rooms: the
         // latter for every slot, since nothing says which one they belong to.
         const first = categorizeLines(slots[0]!.lines, knownRooms)
-        const extraRooms = (ls: string[]) =>
-            ls.filter((l) => !isPathLine(l) && !isTeacherLine(l)).map((name) => ({ name }))
+        const extraRooms = (ls: string[]) => roomsIn(ls, knownRooms)
         const trailing = extraRooms(pending)
         const roomsOf = (i: number) =>
             dedupeRooms([...(i === 0 ? first.rooms : extraRooms(slots[i]!.lines)), ...trailing])
@@ -122,7 +120,7 @@ export function toEvents(squares: readonly SquareEvent[], columns: readonly stri
     })
 }
 
-function dedupeRooms(rooms: { name: string }[]): { name: string }[] {
+function dedupeRooms(rooms: Location[]): Location[] {
     const seen = new Set<string>()
     return rooms.filter((r) => !seen.has(r.name) && seen.add(r.name))
 }

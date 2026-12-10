@@ -141,6 +141,13 @@
       "when": 1794989417999,
       "tag": "0019_discord_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796727184456,
+      "tag": "0021_locations_path",
+      "breakpoints": true
     }
   ]
 }
