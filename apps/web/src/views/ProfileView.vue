@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { groupLabel } from '../lib/group-label.js'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
 import ReminderSettingsCard from '../components/ReminderSettingsCard.vue'
 import TeacherIdentityCard from '../components/TeacherIdentityCard.vue'
+import { inAndroidApp, openAppSettings } from '../lib/android-app.js'
 import { API_URL } from '../lib/api-url'
 import { fetchCourseTitles } from '../lib/course-titles.js'
 import { saveMyStudentGroup } from '../lib/student-group.js'
@@ -22,6 +23,10 @@ const notifs = useNotificationsStore()
 const providers = useProvidersStore()
 const hiddenCourses = useHiddenCoursesStore()
 const pickerOpen = ref(false)
+// Set after mount: the server render has no window, and the client's first
+// render must match it.
+const androidApp = ref(false)
+onMounted(() => (androidApp.value = inAndroidApp()))
 const savingGroup = ref(false)
 const classDraft = ref<string | null>(auth.user?.studentGroupId ?? null)
 // Follows the saved class, whether this page or StudentGroupDialog changed it.
@@ -116,6 +121,26 @@ async function saveClass() {
 <template>
     <v-container>
         <v-row>
+            <v-col v-if="androidApp" cols="12" md="6">
+                <v-card>
+                    <v-card-title>Application</v-card-title>
+                    <v-card-subtitle>Réglages propres à l'application Android</v-card-subtitle>
+                    <v-card-text class="text-medium-emphasis">
+                        Notifications, compte et informations sur l'application.
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-btn
+                            color="primary"
+                            variant="flat"
+                            prepend-icon="mdi-cellphone-cog"
+                            @click="openAppSettings"
+                        >
+                            Ouvrir les réglages
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-col>
+
             <v-col v-if="auth.isTeacher" cols="12" md="6">
                 <TeacherIdentityCard />
             </v-col>
