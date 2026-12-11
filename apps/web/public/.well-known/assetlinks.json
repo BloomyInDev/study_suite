@@ -1,0 +1,12 @@
+[
+    {
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "dev.bastienluben.studysuite",
+            "sha256_cert_fingerprints": [
+                "8F:22:89:91:C8:C6:20:46:3C:B3:2F:F6:2D:D9:C8:07:6D:45:FE:09:14:2C:D9:F3:6B:1D:FD:3D:16:04:13:E2"
+            ]
+        }
+    }
+]
