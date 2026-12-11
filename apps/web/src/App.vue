@@ -17,6 +17,7 @@ import AssignmentDialogs from './components/AssignmentDialogs.vue'
 import { useAssignmentsStore } from './stores/assignments.js'
 import { usePageSeo } from './lib/seo.js'
 import { adminMenus } from './lib/admin-nav.js'
+import { notifyAppReady } from './lib/android-app.js'
 
 const { mobile } = useDisplay()
 const theme = useTheme()
@@ -70,6 +71,12 @@ function toggleTheme() {
 }
 
 onMounted(async () => {
+    // Two frames after the first navigation, the client render has replaced the
+    // pre-rendered HTML on screen. Not after the awaits below: they wait on the
+    // network and change nothing of the layout.
+    void router
+        .isReady()
+        .then(() => requestAnimationFrame(() => requestAnimationFrame(notifyAppReady)))
     // Which login providers exist, and what this deployment calls them. Not
     // awaited: nothing below branches on it, and the defaults render fine.
     void providersStore.fetchProviders()

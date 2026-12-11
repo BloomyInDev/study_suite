@@ -24,3 +24,11 @@ export function inAndroidApp(): boolean {
 export function openAppSettings(): void {
     bridge()?.postMessage(JSON.stringify({ type: 'openSettings' }))
 }
+
+/**
+ * Tells the app the client render is on screen: until then it keeps its splash up,
+ * so the pre-rendered page (always light and signed out) never flashes before it.
+ */
+export function notifyAppReady(): void {
+    bridge()?.postMessage(JSON.stringify({ type: 'ready' }))
+}
