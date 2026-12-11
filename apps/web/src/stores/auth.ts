@@ -1,4 +1,5 @@
 import { API_URL } from '../lib/api-url'
+import { clearOfflineData } from '../lib/service-worker.js'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
@@ -100,15 +101,19 @@ export const useAuthStore = defineStore('auth', () => {
 
     async function refresh(): Promise<void> {
         if (!token.value) return
+        // Offline, the fetch throws: keep the stored user, as for a failed answer,
+        // so the startup that awaits this goes on and the planning loads from the
+        // service worker's cache.
         const res = await fetch(`${API_URL}/api/auth/me`, {
             headers: { Authorization: `Bearer ${token.value}` },
-        })
-        if (!res.ok) return
+        }).catch(() => null)
+        if (!res?.ok) return
         const { data, token: newToken } = await res.json()
         setAuth(newToken, data)
     }
 
     function logout() {
+        clearOfflineData()
         token.value = null
         user.value = null
         localStorage.removeItem('auth_token')
