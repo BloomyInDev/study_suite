@@ -13,7 +13,7 @@ import {
     weekdayFormat,
     weekdayShortFormat,
 } from '../lib/date.js'
-import { isPortraitPhone, usePickedCalendarView, type CalendarView } from '../lib/calendar-view.js'
+import { useCalendarView, type CalendarView } from '../lib/calendar-view.js'
 import { useNow } from '../lib/use-now.js'
 
 const props = withDefaults(
@@ -26,7 +26,7 @@ const props = withDefaults(
         minHeight?: number | string
         /**
          * The day/week toggle next to the arrows. Off when the parent draws its
-         * own switch with the `append` slot's `view` and `setView`.
+         * own switch with the `append` slot's `mode` and `setMode`.
          */
         viewToggle?: boolean
     }>(),
@@ -38,19 +38,9 @@ const date = defineModel<Date>({ required: true })
 // Not `height`: the template would read it in place of the prop of that name.
 const { mobile, width, height: screenHeight } = useDisplay()
 const now = useNow()
-const picked = usePickedCalendarView()
-
-// The user's pick if they made one, else one day on an upright phone and the
-// week everywhere else: rotating it or asking for the desktop site is enough.
-const view = computed<CalendarView>(
-    () => picked.value ?? (isPortraitPhone(width.value, screenHeight.value) ? 'day' : 'week'),
-)
+const { view, mode, setMode } = useCalendarView(width, screenHeight)
 const showWeek = computed(() => view.value === 'week')
-// A click is an explicit pick, kept over the screen's default from then on.
-const setView = (v: CalendarView) => {
-    picked.value = v
-}
-const viewModel = computed<CalendarView>({ get: () => view.value, set: setView })
+const viewModel = computed<CalendarView>({ get: () => view.value, set: setMode })
 // Six columns under ~960px leave no room for "mercredi".
 const weekdayFmt = computed(() =>
     showWeek.value && width.value < 960 ? weekdayShortFormat : weekdayFormat,
@@ -141,7 +131,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
             </v-btn-toggle>
         </v-col>
         <v-col cols="auto" lg class="d-flex justify-end align-center ga-2">
-            <slot name="append" :view="view" :set-view="setView" />
+            <slot name="append" :mode="mode" :set-mode="setMode" />
         </v-col>
     </v-row>
     <v-sheet class="position-relative d-flex flex-column" :height="height" :min-height="minHeight">

@@ -15,7 +15,7 @@ import WeekCalendar from '../components/WeekCalendar.vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
 import { mondayOfWeek, skipSunday } from '../lib/date.js'
 import { LINKED_EVENT } from '../lib/linked-event.js'
-import { isPhone } from '../lib/calendar-view.js'
+import { isPhone, type CalendarViewMode } from '../lib/calendar-view.js'
 import { parisDayFromKey } from '@studysuite/shared/time'
 
 const { mobile, width, height } = useDisplay()
@@ -24,6 +24,17 @@ const { mobile, width, height } = useDisplay()
 // menu: compare is the one people kept missing.
 // A phone keeps the overflow menu on its side too, where it is wider than 640px.
 const compactToolbar = computed(() => width.value < 640 || isPhone(width.value, height.value))
+// The overflow menu's view entries; "auto" follows the phone's orientation.
+const VIEW_MODES: { value: CalendarViewMode; title: string; subtitle?: string; icon: string }[] = [
+    {
+        value: 'auto',
+        title: 'Automatique',
+        subtitle: 'Jour en Portrait, semaine en Paysage',
+        icon: 'mdi-phone-rotate-landscape',
+    },
+    { value: 'day', title: 'Jour', icon: 'mdi-view-day-outline' },
+    { value: 'week', title: 'Semaine', icon: 'mdi-view-week-outline' },
+]
 // Carried onto the changes page so `?group=` survives the jump.
 const route = useRoute()
 const router = useRouter()
@@ -283,16 +294,17 @@ async function copyLink() {
                     style="max-width: 350px"
                 />
             </template>
-            <template #append="{ view, setView }">
+            <template #append="{ mode, setMode }">
                 <template v-if="!compactToolbar">
                     <v-btn-toggle
-                        :model-value="view"
+                        :model-value="mode"
                         mandatory
                         density="compact"
                         variant="outlined"
                         divided
-                        @update:model-value="setView"
+                        @update:model-value="setMode"
                     >
+                        <v-btn value="auto" text="Auto" />
                         <v-btn value="day" text="Jour" />
                         <v-btn value="week" text="Semaine" />
                     </v-btn-toggle>
@@ -356,18 +368,14 @@ async function copyLink() {
                     <v-list density="compact">
                         <v-list-subheader title="Affichage" />
                         <v-list-item
-                            prepend-icon="mdi-view-day-outline"
-                            title="Jour"
+                            v-for="m in VIEW_MODES"
+                            :key="m.value"
+                            :prepend-icon="m.icon"
+                            :title="m.title"
+                            :subtitle="m.subtitle"
                             color="primary"
-                            :active="view === 'day'"
-                            @click="setView('day')"
-                        />
-                        <v-list-item
-                            prepend-icon="mdi-view-week-outline"
-                            title="Semaine"
-                            color="primary"
-                            :active="view === 'week'"
-                            @click="setView('week')"
+                            :active="mode === m.value"
+                            @click="setMode(m.value)"
                         />
                         <v-divider class="my-1" />
                         <v-list-item

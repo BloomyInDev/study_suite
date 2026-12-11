@@ -1,14 +1,23 @@
-import { ref, watch } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 
 export type CalendarView = 'day' | 'week'
+/** What the switch shows: a view the user picked, or `auto` for the screen's default. */
+export type CalendarViewMode = CalendarView | 'auto'
+
+/** A view the user picked, and whether the screen was a portrait phone then. */
+type Pick = { view: CalendarView; portrait: boolean }
 
 const KEY = 'study_suite_calendar_view'
 
-function read(): CalendarView | null {
+function read(): Pick | null {
     try {
-        const v = localStorage.getItem(KEY)
-        return v === 'day' || v === 'week' ? v : null
+        const p = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Pick> | null
+        return (p?.view === 'day' || p?.view === 'week') && typeof p.portrait === 'boolean'
+            ? { view: p.view, portrait: p.portrait }
+            : null
     } catch {
+        // Unreadable, or the bare 'day'/'week' saved before picks knew their
+        // orientation: back to the default.
         return null
     }
 }
@@ -26,22 +35,44 @@ export const isPortraitPhone = (width: number, height: number): boolean =>
 /** A phone either way up: its short side is under 600px, as in `isPortraitPhone`. */
 export const isPhone = (width: number, height: number): boolean => Math.min(width, height) < 600
 
-/**
- * The view the user picked with the toggle, or null to follow the width. Kept
- * per browser and shared by every calendar. Their pick wins even where the
- * week does not fit: a cramped week beats a view they cannot reach.
- */
-const picked = ref<CalendarView | null>(read())
+/** Kept per browser and shared by every calendar. */
+const picked = ref<Pick | null>(read())
 
-watch(picked, (v) => {
+watch(picked, (p) => {
     try {
-        if (v) localStorage.setItem(KEY, v)
+        if (p) localStorage.setItem(KEY, JSON.stringify(p))
         else localStorage.removeItem(KEY)
     } catch {
         // Private mode: the choice lasts for this page load only.
     }
 })
 
-export function usePickedCalendarView() {
-    return picked
+// Turning the phone drops the pick, so it lands on that orientation's default.
+// A media query event and not a watch on the display size: that size starts at
+// Vuetify's desktop default on the prerendered page, and the jump to the real
+// one on load would drop every pick.
+// The prerender has a window but no matchMedia.
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    window.matchMedia('(orientation: portrait)').addEventListener('change', () => {
+        picked.value = null
+    })
+}
+
+/**
+ * The calendar's view: one day on an upright phone and the week everywhere
+ * else, unless the user picked one. A pick saved in the other orientation is
+ * ignored on the next visit.
+ */
+export function useCalendarView(width: Ref<number>, height: Ref<number>) {
+    const portrait = computed(() => isPortraitPhone(width.value, height.value))
+    const mode = computed<CalendarViewMode>(() =>
+        picked.value && picked.value.portrait === portrait.value ? picked.value.view : 'auto',
+    )
+    const view = computed<CalendarView>(() =>
+        mode.value !== 'auto' ? mode.value : portrait.value ? 'day' : 'week',
+    )
+    const setMode = (m: CalendarViewMode) => {
+        picked.value = m === 'auto' ? null : { view: m, portrait: portrait.value }
+    }
+    return { view, mode, setMode }
 }
