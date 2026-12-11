@@ -30,14 +30,15 @@ const props = withDefaults(
 
 const date = defineModel<Date>({ required: true })
 
-const { mobile, width, height } = useDisplay()
+// Not `height`: the template would read it in place of the prop of that name.
+const { mobile, width, height: screenHeight } = useDisplay()
 const now = useNow()
 const picked = usePickedCalendarView()
 
 // The user's pick if they made one, else one day on an upright phone and the
 // week everywhere else: rotating it or asking for the desktop site is enough.
 const view = computed<CalendarView>(
-    () => picked.value ?? (isPortraitPhone(width.value, height.value) ? 'day' : 'week'),
+    () => picked.value ?? (isPortraitPhone(width.value, screenHeight.value) ? 'day' : 'week'),
 )
 const showWeek = computed(() => view.value === 'week')
 // A click is an explicit pick, kept over the screen's default from then on.
