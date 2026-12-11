@@ -24,8 +24,13 @@ const props = withDefaults(
         keyboardNav?: boolean
         height?: number | string
         minHeight?: number | string
+        /**
+         * The day/week toggle next to the arrows. Off when the parent draws its
+         * own switch with the `append` slot's `view` and `setView`.
+         */
+        viewToggle?: boolean
     }>(),
-    { loading: false, keyboardNav: true, height: undefined, minHeight: 400 },
+    { loading: false, keyboardNav: true, height: undefined, minHeight: 400, viewToggle: true },
 )
 
 const date = defineModel<Date>({ required: true })
@@ -42,12 +47,10 @@ const view = computed<CalendarView>(
 )
 const showWeek = computed(() => view.value === 'week')
 // A click is an explicit pick, kept over the screen's default from then on.
-const viewModel = computed<CalendarView>({
-    get: () => view.value,
-    set: (v) => {
-        picked.value = v
-    },
-})
+const setView = (v: CalendarView) => {
+    picked.value = v
+}
+const viewModel = computed<CalendarView>({ get: () => view.value, set: setView })
 // Six columns under ~960px leave no room for "mercredi".
 const weekdayFmt = computed(() =>
     showWeek.value && width.value < 960 ? weekdayShortFormat : weekdayFormat,
@@ -98,10 +101,12 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
 <template>
     <v-row align="center" class="mb-4">
-        <v-col cols="12" md="4" class="d-flex align-center">
+        <!-- Equal growing sides keep the arrows centred while leaving the actions
+             room for a labelled day/week switch: thirds clipped it at 1280px. -->
+        <v-col cols="12" lg class="d-flex align-center">
             <slot name="prepend" />
         </v-col>
-        <v-col md="4" class="d-flex justify-start justify-md-center align-center">
+        <v-col lg="auto" class="d-flex justify-start justify-lg-center align-center">
             <v-btn
                 variant="text"
                 :size="mobile ? 'small' : undefined"
@@ -123,6 +128,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 icon="mdi-chevron-right"
             />
             <v-btn-toggle
+                v-if="viewToggle"
                 v-model="viewModel"
                 mandatory
                 density="compact"
@@ -134,8 +140,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 <v-btn value="week" icon="mdi-calendar-week" aria-label="Semaine" title="Semaine" />
             </v-btn-toggle>
         </v-col>
-        <v-col cols="auto" md="4" class="d-flex justify-end align-center ga-2">
-            <slot name="append" />
+        <v-col cols="auto" lg class="d-flex justify-end align-center ga-2">
+            <slot name="append" :view="view" :set-view="setView" />
         </v-col>
     </v-row>
     <v-sheet class="position-relative d-flex flex-column" :height="height" :min-height="minHeight">

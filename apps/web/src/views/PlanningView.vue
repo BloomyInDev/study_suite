@@ -262,7 +262,7 @@ async function copyLink() {
                 </v-btn>
             </div>
         </v-alert>
-        <WeekCalendar v-model="date" :events="events" :loading="loading">
+        <WeekCalendar v-model="date" :events="events" :loading="loading" :view-toggle="false">
             <template #prepend>
                 <v-autocomplete
                     v-if="!teacherId || isOwnTimetable"
@@ -281,8 +281,19 @@ async function copyLink() {
                     style="max-width: 350px"
                 />
             </template>
-            <template #append>
+            <template #append="{ view, setView }">
                 <template v-if="!compactToolbar">
+                    <v-btn-toggle
+                        :model-value="view"
+                        mandatory
+                        density="compact"
+                        variant="outlined"
+                        divided
+                        @update:model-value="setView"
+                    >
+                        <v-btn value="day" text="Jour" />
+                        <v-btn value="week" text="Semaine" />
+                    </v-btn-toggle>
                     <v-chip
                         v-if="hiddenCount > 0"
                         to="/profile"
@@ -341,6 +352,22 @@ async function copyLink() {
                         />
                     </template>
                     <v-list density="compact">
+                        <v-list-subheader title="Affichage" />
+                        <v-list-item
+                            prepend-icon="mdi-view-day-outline"
+                            title="Jour"
+                            color="primary"
+                            :active="view === 'day'"
+                            @click="setView('day')"
+                        />
+                        <v-list-item
+                            prepend-icon="mdi-view-week-outline"
+                            title="Semaine"
+                            color="primary"
+                            :active="view === 'week'"
+                            @click="setView('week')"
+                        />
+                        <v-divider class="my-1" />
                         <v-list-item
                             v-if="!teacherId"
                             :to="changesLink"
