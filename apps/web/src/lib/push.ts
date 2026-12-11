@@ -1,4 +1,5 @@
 import { backend } from './api.js'
+import { inAndroidApp } from './android-app.js'
 
 /**
  * The browser half of course reminders: the service worker registration, the
@@ -17,7 +18,10 @@ export function pushSupported(): boolean {
         typeof window !== 'undefined' &&
         'serviceWorker' in navigator &&
         'PushManager' in window &&
-        'Notification' in window
+        'Notification' in window &&
+        // The Android app shows its own course pill, natively; its WebView has no
+        // Notification either, so this only states what would otherwise be luck.
+        !inAndroidApp()
     )
 }
 
