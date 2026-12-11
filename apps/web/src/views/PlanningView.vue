@@ -15,13 +15,15 @@ import WeekCalendar from '../components/WeekCalendar.vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
 import { mondayOfWeek, skipSunday } from '../lib/date.js'
 import { LINKED_EVENT } from '../lib/linked-event.js'
+import { isPhone } from '../lib/calendar-view.js'
 import { parisDayFromKey } from '@studysuite/shared/time'
 
-const { mobile, width } = useDisplay()
+const { mobile, width, height } = useDisplay()
 // Below this the toolbar's buttons and the day arrows no longer share a row
 // (measured with the "N masqués" chip showing), so all but compare fold into a
 // menu: compare is the one people kept missing.
-const compactToolbar = computed(() => width.value < 640)
+// A phone keeps the overflow menu on its side too, where it is wider than 640px.
+const compactToolbar = computed(() => width.value < 640 || isPhone(width.value, height.value))
 // Carried onto the changes page so `?group=` survives the jump.
 const route = useRoute()
 const router = useRouter()

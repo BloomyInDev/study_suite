@@ -23,6 +23,9 @@ function read(): CalendarView | null {
 export const isPortraitPhone = (width: number, height: number): boolean =>
     width < 600 && height > width
 
+/** A phone either way up: its short side is under 600px, as in `isPortraitPhone`. */
+export const isPhone = (width: number, height: number): boolean => Math.min(width, height) < 600
+
 /**
  * The view the user picked with the toggle, or null to follow the width. Kept
  * per browser and shared by every calendar. Their pick wins even where the
