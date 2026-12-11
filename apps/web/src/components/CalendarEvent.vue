@@ -1,15 +1,29 @@
 <script setup lang="ts">
 import { groupLabel } from '../lib/group-label.js'
-import { computed } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import type { Event } from '../lib/types.js'
 import { formatTime } from '../lib/date.js'
 import { scrapedColor, textOn } from '@studysuite/shared/color'
 import EventDetailsDialog from './EventDetailsDialog.vue'
+import { LINKED_EVENT } from '../lib/linked-event.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
 
 const props = defineProps<{ event: { color?: string; name?: string; full?: Event } }>()
 
 const eventFull = computed<Event>(() => props.event.full!)
+
+// Opened from the planning's `?event=`: the first card with that id takes it.
+const linkedEvent = inject(LINKED_EVENT, ref(null))
+const dialogOpen = ref(false)
+watch(
+    () => linkedEvent.value !== null && linkedEvent.value === eventFull.value.id,
+    (linked) => {
+        if (!linked) return
+        dialogOpen.value = true
+        linkedEvent.value = null
+    },
+    { immediate: true },
+)
 
 const assignments = useAssignmentsStore()
 /** The account's homework due at this course, for the badge. */
@@ -25,7 +39,7 @@ const customStyle = computed(() =>
 </script>
 
 <template>
-    <EventDetailsDialog :event="eventFull">
+    <EventDetailsDialog v-model:open="dialogOpen" :event="eventFull">
         <template #activator="{ props: aProps }">
             <v-card
                 v-bind="aProps"

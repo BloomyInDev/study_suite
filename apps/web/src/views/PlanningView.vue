@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
+import { computed, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { backend } from '../lib/api.js'
@@ -14,6 +14,8 @@ import type { Event, Teacher } from '../lib/types.js'
 import WeekCalendar from '../components/WeekCalendar.vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
 import { mondayOfWeek, skipSunday } from '../lib/date.js'
+import { LINKED_EVENT } from '../lib/linked-event.js'
+import { parisDayFromKey } from '@studysuite/shared/time'
 
 const { mobile, width } = useDisplay()
 // Below this the toolbar's buttons and the day arrows no longer share a row
@@ -84,7 +86,24 @@ const hiddenCount = computed(() => (ownPlanning.value ? hiddenCourses.titles.len
 const changesLink = computed(() => ({ path: '/planning/changes', query: route.query }))
 provide(CAN_HIDE_COURSES, ownPlanning)
 const events = ref<Event[]>([])
-const date = ref(skipSunday(new Date()))
+// `?date=YYYY-MM-DD` opens on that Paris day and `?event=<id>` opens that
+// course's dialog once its week is drawn: where the Android app's course pill
+// lands. Both are read once, then dropped from the url (see onMounted) so the
+// back button and a reload do not keep jumping there.
+const linkedDay =
+    typeof route.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date)
+        ? parisDayFromKey(route.query.date)
+        : null
+const date = ref(skipSunday(linkedDay ?? new Date()))
+const linkedEventId = ref(typeof route.query.event === 'string' ? route.query.event : null)
+provide(LINKED_EVENT, linkedEventId)
+onMounted(() => {
+    if (route.query.date === undefined && route.query.event === undefined) return
+    const query = { ...route.query }
+    delete query.date
+    delete query.event
+    void router.replace({ path: route.path, query })
+})
 const loading = ref(false)
 
 // Switching between a teacher and a group, or paging faster than the api

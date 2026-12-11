@@ -11,6 +11,8 @@ import { useAuthStore } from '../stores/auth.js'
 import AssignmentCard from './AssignmentCard.vue'
 
 const props = defineProps<{ event: Event }>()
+/** Optional: a parent can open the dialog itself, as CalendarEvent does for `?event=`. */
+const open = defineModel<boolean>('open', { default: false })
 
 const canHide = inject(CAN_HIDE_COURSES, ref(false))
 const hiddenCourses = useHiddenCoursesStore()
@@ -50,7 +52,7 @@ const groupAccentClass = (index: number): string => {
 </script>
 
 <template>
-    <v-dialog max-width="500">
+    <v-dialog v-model="open" max-width="500">
         <template #activator="{ props }">
             <slot name="activator" :props="props" />
         </template>
