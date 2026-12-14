@@ -34,9 +34,7 @@ const excludeQuery = (titles: string[]) => (titles.length > 0 ? { excludeTitle: 
 
 /**
  * When the server sent an answer, and whether it is a cache's copy, as `WeekAnswer`
- * has them. A server that sends no `Date` counts as answering now. Offline any
- * answer is a copy: the Android app's WebView then serves its HTTP cache too, which
- * the service worker's mark does not cover.
+ * has them. A server that sends no `Date` counts as answering now.
  */
 const origin = (res: {
     ok: boolean

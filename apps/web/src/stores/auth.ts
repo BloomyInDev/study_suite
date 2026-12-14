@@ -123,8 +123,10 @@ export const useAuthStore = defineStore('auth', () => {
         const sent = token.value
         // Offline, the fetch throws: keep the stored user, as for a failed answer,
         // so the startup that awaits this goes on and the planning loads from the
-        // service worker's cache.
+        // service worker's cache. `no-store`, or the Android app's WebView would
+        // answer from its HTTP cache, and put an old token back.
         const res = await fetch(`${API_URL}/api/auth/me`, {
+            cache: 'no-store',
             headers: { Authorization: `Bearer ${sent}` },
         }).catch(() => null)
         if (!res) return
