@@ -51,6 +51,8 @@ export interface WeekAnswer {
      * when the api answered with an error, `events` being empty then.
      */
     answeredAt: number | null
+    /** Whether the server could not be reached, and this is a copy of an earlier answer. */
+    stale: boolean
 }
 
 export interface TeacherWithDetails extends Teacher {

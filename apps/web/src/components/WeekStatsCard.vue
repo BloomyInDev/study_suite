@@ -1,36 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useEventsStore } from '../stores/events.js'
+import { computed } from 'vue'
+import { useConnectionStore } from '../stores/connection.js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import type { Event } from '../lib/types.js'
 import { parisParts } from '../lib/date.js'
+import { useWeek } from '../lib/use-week.js'
 
-const eventsStore = useEventsStore()
 const groups = useGroupsStore()
 const hiddenCourses = useHiddenCoursesStore()
+const connection = useConnectionStore()
 
-const events = ref<Event[]>([])
-const loading = ref(true)
-
-async function load() {
-    try {
-        events.value = await eventsStore.fetchWeekEvents(
-            new Date(),
-            groups.effectiveGroupIds,
-            hiddenCourses.titles,
-        )
-    } finally {
-        loading.value = false
-    }
-}
-
-onMounted(() => void load())
-// The hierarchy arrives after mount; reload when the ancestors join in.
-watch(
-    () => `${groups.effectiveGroupIds.join(',')}|${hiddenCourses.key}`,
-    () => void load(),
-)
+const { week } = useWeek({
+    teacherId: () => null,
+    groupIds: () => groups.effectiveGroupIds,
+    date: () => new Date(),
+    hiddenTitles: () => hiddenCourses.titles,
+    owner: () => (groups.accountGroupId ? { groupId: groups.accountGroupId } : null),
+})
+const events = computed(() => week.value?.events ?? [])
 
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
@@ -74,8 +62,15 @@ const fmt = (h: number) => {
             <v-card-title>Ma semaine</v-card-title>
         </v-card-item>
 
-        <v-card-text v-if="loading" class="text-center py-6">
+        <v-card-text v-if="!week" class="text-center py-6">
             <v-progress-circular indeterminate color="primary" size="32" />
+        </v-card-text>
+
+        <v-card-text
+            v-else-if="week.stale && week.answeredAt === null"
+            class="text-medium-emphasis"
+        >
+            Indisponible {{ connection.online ? "pour l'instant" : 'hors ligne' }}.
         </v-card-text>
 
         <v-card-text v-else-if="stats.count === 0" class="text-medium-emphasis">

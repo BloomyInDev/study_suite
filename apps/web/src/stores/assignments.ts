@@ -5,6 +5,7 @@ import { authFetch } from '../lib/auth-fetch.js'
 import type { Assignment, Event } from '../lib/types.js'
 import { useAdminModeStore } from './admin-mode.js'
 import { useAuthStore } from './auth.js'
+import { useConnectionStore } from './connection.js'
 import { useGroupsStore } from './groups.js'
 import { useNotificationsStore } from './notifications.js'
 
@@ -22,9 +23,13 @@ export const useAssignmentsStore = defineStore('assignments', () => {
     const groups = useGroupsStore()
     const adminMode = useAdminModeStore()
     const notifs = useNotificationsStore()
+    const connection = useConnectionStore()
 
     const items = ref<Assignment[]>([])
     const loading = ref(false)
+    const failed = ref(false)
+    /** Nothing to show because it could not be loaded, which is not having no homework. */
+    const unavailable = computed(() => failed.value && items.value.length === 0)
 
     /** Whether there is anything to ask for: an account with a class, or a teacher. */
     const available = computed(
@@ -59,9 +64,14 @@ export const useAssignmentsStore = defineStore('assignments', () => {
             const res = await authFetch(`${API_URL}/api/assignments?${params}`)
             if (!res.ok) throw new Error('fetch failed')
             const body = (await res.json()) as { data: Assignment[] }
-            if (seq === fetchSeq) items.value = body.data
+            if (seq !== fetchSeq) return
+            items.value = body.data
+            failed.value = false
         } catch {
-            if (seq === fetchSeq) notifs.error('Erreur lors du chargement des devoirs')
+            if (seq !== fetchSeq) return
+            failed.value = true
+            // Offline, the strip under the toolbar says why already.
+            if (connection.online) notifs.error('Erreur lors du chargement des devoirs')
         } finally {
             if (seq === fetchSeq) loading.value = false
         }
@@ -69,6 +79,10 @@ export const useAssignmentsStore = defineStore('assignments', () => {
 
     // Immediate: App.vue creates the store at startup, which is the first load.
     watch(scopeKey, () => void load(), { immediate: true })
+    watch(
+        () => connection.retries,
+        () => void load(),
+    )
 
     /** Homework due at each course, by event id. */
     const byEvent = computed(() => {
@@ -144,6 +158,7 @@ export const useAssignmentsStore = defineStore('assignments', () => {
     return {
         items,
         loading,
+        unavailable,
         available,
         load,
         forEvent,

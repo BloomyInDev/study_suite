@@ -642,12 +642,25 @@ will not show in the others.
 ### The Android app's copy of the planning
 
 The Android app syncs the account's own timetable in the background, for its
-course pill. `/planning` shows that copy first (`lib/native-planning.ts`, over the
-bridge in `lib/android-app.ts`), then the api's answer. The copy stays when the
-request fails, when its `Date` header is older than the app's sync (an answer from
-the service worker's cache), or until the groups load: before that a class is
-asked for without its ancestors. In a browser there is no bridge and none of this
+course pill. `lib/use-week.ts` (the planning and the home page) shows that copy first
+(`lib/native-planning.ts`, over the bridge in `lib/android-app.ts`), then the api's
+answer. The copy stays when the request fails, when its `Date` header is older than
+the app's sync (an answer from a cache), or until the groups load: before that a class
+is asked for without its ancestors. In a browser there is no bridge and none of this
 runs. The file's format is documented in the app's `Timetable.kt`; change both.
+
+### Offline and out-of-date data
+
+`stores/connection.ts` holds whether there is a network and how old the timetables on
+screen are; `ConnectionStrip.vue` says so under the toolbar, in orange past 24 h.
+
+- It reads `navigator.onLine`, which the Android app corrects (a VPN counts as a
+  network otherwise) while also failing every request at once.
+- A component showing a timetable calls `reportShown`; `useWeek` does it already.
+- An answer is `stale` when offline, on a 5xx, or when the service worker marks it as
+  its copy (`x-from-cache`, `lib/from-cache.ts`).
+- To load again once the network or the server is back, watch `retries`.
+- A card that could not load says so. "Nothing to do" is for an answer that was empty.
 
 ### Teacher accounts
 

@@ -43,5 +43,7 @@ export async function nativeWeek(
             .map(enhanceEvent)
             .filter((e) => e.start >= from && e.start < to && !hiddenTitles.includes(e.title)),
         answeredAt: planning.syncedAt,
+        // Not known yet: the api is asked at the same time.
+        stale: false,
     }
 }

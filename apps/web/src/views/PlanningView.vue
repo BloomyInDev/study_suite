@@ -3,18 +3,18 @@ import { computed, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { backend } from '../lib/api.js'
-import { useEventsStore } from '../stores/events.js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useAuthStore } from '../stores/auth.js'
 import { useNotificationsStore } from '../stores/notifications.js'
 import { CAN_HIDE_COURSES, useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useGroupOverride } from '../lib/group-override.js'
 import { groupLabel } from '../lib/group-label.js'
-import { nativeWeek, type PlanningOwner } from '../lib/native-planning.js'
-import { Duration, type Event, type Teacher } from '../lib/types.js'
+import type { PlanningOwner } from '../lib/native-planning.js'
+import type { Teacher } from '../lib/types.js'
+import { useWeek } from '../lib/use-week.js'
 import WeekCalendar from '../components/WeekCalendar.vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
-import { mondayOfWeek, skipSunday } from '../lib/date.js'
+import { skipSunday } from '../lib/date.js'
 import { LINKED_EVENT } from '../lib/linked-event.js'
 import { isPhone, type CalendarViewMode } from '../lib/calendar-view.js'
 import { parisDayFromKey } from '@studysuite/shared/time'
@@ -89,7 +89,6 @@ const pickedGroupIds = computed({
     get: () => override.pickedIds.value,
     set: (ids: string[]) => override.set(ids),
 })
-const eventsStore = useEventsStore()
 const hiddenCourses = useHiddenCoursesStore()
 // Hidden courses are the student's own business: a teacher's timetable, or a
 // class looked up with `?group=`, is shown whole.
@@ -99,7 +98,6 @@ const hiddenTitles = computed(() => (ownPlanning.value ? hiddenCourses.titles : 
 const hiddenCount = computed(() => (ownPlanning.value ? hiddenCourses.titles.length : 0))
 const changesLink = computed(() => ({ path: '/planning/changes', query: route.query }))
 provide(CAN_HIDE_COURSES, ownPlanning)
-const events = ref<Event[]>([])
 // `?date=YYYY-MM-DD` opens on that Paris day and `?event=<id>` opens that
 // course's dialog once its week is drawn: where the Android app's course pill
 // lands. Both are read once, then dropped from the url (see onMounted) so the
@@ -118,7 +116,6 @@ onMounted(() => {
     delete query.event
     void router.replace({ path: route.path, query })
 })
-const loading = ref(false)
 
 /** Whose timetable the Android app may hold, when the page shows the account's own. */
 const nativeOwner = computed<PlanningOwner | null>(() => {
@@ -127,87 +124,14 @@ const nativeOwner = computed<PlanningOwner | null>(() => {
     if (route.query.group || !groups.accountGroupId) return null
     return { groupId: groups.accountGroupId }
 })
-// Until the groups load, a class is asked for without its ancestors: that answer
-// misses the promo-wide courses, which the app's copy has.
-const groupsLoaded = computed(() => groups.allGroups.length > 0)
-let nativeShown = false
-
-// Switching between a teacher and a group, or paging faster than the api
-// answers, would otherwise let an older response land last.
-let requestId = 0
-
-watch(
-    [
-        teacherId,
-        () => override.groupIds.value,
-        date,
-        () => hiddenTitles.value.join('\n'),
-        groupsLoaded,
-    ],
-    async (
-        [newTeacherId, newGroupIds, newDate, newHidden],
-        [oldTeacherId, oldGroupIds, oldDate, oldHidden],
-    ) => {
-        if (import.meta.env.SSR) return
-        // Paging within a week shows the same events; a teacher or group change never does.
-        const sameWeek =
-            oldDate !== undefined &&
-            mondayOfWeek(newDate as Date).getTime() === mondayOfWeek(oldDate as Date).getTime()
-        const sameTeacher = newTeacherId === oldTeacherId
-        const sameGroups =
-            oldGroupIds !== undefined &&
-            oldGroupIds.length === newGroupIds.length &&
-            newGroupIds.every((id) => oldGroupIds.includes(id))
-        const sameHidden = newHidden === oldHidden
-        const same = sameWeek && sameTeacher && sameHidden
-        // The groups landing matters on its own only to replace the app's copy.
-        if (same && (newTeacherId !== null || (sameGroups && !nativeShown))) return
-
-        const token = ++requestId
-        if (newTeacherId === null && newGroupIds.length === 0) {
-            events.value = []
-            loading.value = false
-            return
-        }
-        loading.value = true
-        nativeShown = false
-        // In the Android app, its own copy first, then the api's answer over it,
-        // unless that one failed, is older (the service worker's) or incomplete.
-        let answered = false
-        const native = nativeOwner.value
-            ? nativeWeek(nativeOwner.value, newDate as Date, hiddenTitles.value).then((week) => {
-                  if (!week || answered || token !== requestId) return week
-                  events.value = week.events
-                  nativeShown = true
-                  return week
-              })
-            : null
-        try {
-            const answer = newTeacherId
-                ? await eventsStore.fetchTeacherWeekAnswer(newTeacherId, newDate as Date)
-                : await eventsStore.fetchAnswer(
-                      newGroupIds as string[],
-                      Duration.WEEK,
-                      mondayOfWeek(newDate as Date),
-                      hiddenTitles.value,
-                  )
-            const week = await native
-            if (token !== requestId) return
-            if (week) {
-                // As of now: had the groups added ancestors, this request would be outdated.
-                const complete = newTeacherId !== null || groupsLoaded.value
-                if (!complete || answer.answeredAt === null) return
-                if (week.answeredAt !== null && answer.answeredAt < week.answeredAt) return
-            }
-            answered = true
-            nativeShown = false
-            events.value = answer.events
-        } finally {
-            if (token === requestId) loading.value = false
-        }
-    },
-    { immediate: true, deep: true },
-)
+const { week, loading } = useWeek({
+    teacherId: () => teacherId.value,
+    groupIds: () => override.groupIds.value,
+    date: () => date.value,
+    hiddenTitles: () => hiddenTitles.value,
+    owner: () => nativeOwner.value,
+})
+const events = computed(() => week.value?.events ?? [])
 
 const notifications = useNotificationsStore()
 

@@ -10,11 +10,13 @@ import { useRemindersStore } from './stores/reminders.js'
 import { useHiddenCoursesStore } from './stores/hidden-courses.js'
 import { useTermsStore } from './stores/terms.js'
 import { useAdminModeStore } from './stores/admin-mode.js'
+import ConnectionStrip from './components/ConnectionStrip.vue'
 import TermsBanner from './components/TermsBanner.vue'
 import StudentGroupDialog from './components/StudentGroupDialog.vue'
 import TeacherIdentityDialog from './components/TeacherIdentityDialog.vue'
 import AssignmentDialogs from './components/AssignmentDialogs.vue'
 import { useAssignmentsStore } from './stores/assignments.js'
+import { useConnectionStore } from './stores/connection.js'
 import { usePageSeo } from './lib/seo.js'
 import { adminMenus } from './lib/admin-nav.js'
 import { notifyAppReady } from './lib/android-app.js'
@@ -35,6 +37,7 @@ const adminMode = useAdminModeStore()
 // Created here so the homework loads once for every page, and reloads as the
 // account's groups settle (see stores/assignments.ts).
 const assignments = useAssignmentsStore()
+const connection = useConnectionStore()
 const adminNav = computed(() => adminMenus(providersStore.iutLabel))
 
 // The admin pages need admin mode (router guard). Leaving the mode while on one
@@ -120,6 +123,13 @@ watch(
     () => groupsStore.effectiveGroupIds,
     () => void reminders.syncGroups(),
     { deep: true },
+)
+// Opened offline with no copy of the groups: their hierarchy is still missing.
+watch(
+    () => connection.retries,
+    () => {
+        if (groupsStore.allGroups.length === 0) void groupsStore.onLoad().catch(() => {})
+    },
 )
 // Hiding a course has to reach the api too, or the reminder still fires.
 watch(
@@ -267,6 +277,7 @@ const navItems = [
         </v-app-bar>
 
         <v-main>
+            <ConnectionStrip />
             <router-view />
         </v-main>
 

@@ -2,10 +2,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
+import { useConnectionStore } from '../stores/connection.js'
 import AssignmentCard from '../components/AssignmentCard.vue'
 
 const auth = useAuthStore()
 const store = useAssignmentsStore()
+const connection = useConnectionStore()
 const showCompleted = ref(false)
 const search = ref('')
 /** A linked teacher's list holds their classes' homework, by anyone: narrow it to their own posts. */
@@ -43,14 +45,10 @@ const today = computed(() =>
     }),
 )
 const past = computed(() =>
-    filtered.value.filter(
-        (a) => new Date(a.dueDate).getTime() < todayStart && !a.completedByMe,
-    ),
+    filtered.value.filter((a) => new Date(a.dueDate).getTime() < todayStart && !a.completedByMe),
 )
 const completedPast = computed(() =>
-    filtered.value.filter(
-        (a) => new Date(a.dueDate).getTime() < todayStart && a.completedByMe,
-    ),
+    filtered.value.filter((a) => new Date(a.dueDate).getTime() < todayStart && a.completedByMe),
 )
 
 // The store loads at startup and follows the groups; this only refreshes it
@@ -109,7 +107,10 @@ onMounted(() => void store.load())
         <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
 
         <template v-if="!loading">
-            <template v-if="assignments.length === 0">
+            <v-alert v-if="store.unavailable" type="warning" variant="tonal">
+                Devoirs indisponibles {{ connection.online ? "pour l'instant" : 'hors ligne' }}.
+            </v-alert>
+            <template v-else-if="assignments.length === 0">
                 <v-alert type="info" variant="tonal">{{
                     auth.isTeacher
                         ? 'Aucun devoir pour le moment.'

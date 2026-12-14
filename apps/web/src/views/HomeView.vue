@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useGroupsStore } from '../stores/groups.js'
-import { useEventsStore } from '../stores/events.js'
 import { useAuthStore } from '../stores/auth.js'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
-import { addParisDays, mondayOfWeek } from '../lib/date.js'
-import type { Event } from '../lib/types.js'
+import { useConnectionStore } from '../stores/connection.js'
+import { useWeek } from '../lib/use-week.js'
 import NoGroupsCard from '../components/NoGroupsCard.vue'
 import NextEventCard from '../components/NextEventCard.vue'
 import NoEventsCard from '../components/NoEventsCard.vue'
@@ -18,13 +17,11 @@ import FreeRoomsCard from '../components/FreeRoomsCard.vue'
 import CourseProgressCard from '../components/CourseProgressCard.vue'
 
 const groupStore = useGroupsStore()
-const eventsStore = useEventsStore()
 const auth = useAuthStore()
 const hiddenCourses = useHiddenCoursesStore()
 const assignmentsStore = useAssignmentsStore()
+const connection = useConnectionStore()
 
-const events = ref<Event[]>([])
-const loading = ref(true)
 const now = ref(new Date())
 const pickerOpen = ref(false)
 let intervalId: ReturnType<typeof setInterval> | null = null
@@ -52,23 +49,20 @@ const cardColumns = computed<HomeCard[][]>(() => {
     )
 })
 
-async function load() {
-    loading.value = true
-    try {
-        // A linked teacher follows their own timetable. The card only looks at
-        // this week (endOfWeek), so this week's events are all it needs.
-        const teacherId = auth.ownTeacherId
-        const list = await (teacherId
-            ? eventsStore.fetchTeacherWeekEvents(teacherId, new Date())
-            : eventsStore.fetchUpcoming(groupStore.effectiveGroupIds, 10, hiddenCourses.titles))
-        events.value = list ?? []
-    } finally {
-        loading.value = false
-    }
-}
+// A linked teacher follows their own timetable. The card only announces this
+// week's courses, so the week is all it needs.
+const { week } = useWeek({
+    teacherId: () => auth.ownTeacherId,
+    groupIds: () => groupStore.effectiveGroupIds,
+    date: () => now.value,
+    hiddenTitles: () => (auth.ownTeacherId ? [] : hiddenCourses.titles),
+    owner: () => {
+        if (auth.ownTeacherId) return { teacherId: auth.ownTeacherId }
+        return groupStore.accountGroupId ? { groupId: groupStore.accountGroupId } : null
+    },
+})
 
 onMounted(() => {
-    void load()
     intervalId = setInterval(() => {
         now.value = new Date()
     }, 5_000)
@@ -78,16 +72,10 @@ onUnmounted(() => {
     if (intervalId) clearInterval(intervalId)
 })
 
-/** The api hands back the next events whenever they fall, so out of term the
- *  card happily announced a course a fortnight away as what is coming up. */
-const endOfWeek = computed(() => {
-    return addParisDays(mondayOfWeek(now.value), 7)
-})
-
 const currentOrNextEvent = computed(() => {
-    const sorted = [...events.value]
-        .filter((e) => e.start < endOfWeek.value)
-        .sort((a, b) => a.start.getTime() - b.start.getTime())
+    const sorted = [...(week.value?.events ?? [])].sort(
+        (a, b) => a.start.getTime() - b.start.getTime(),
+    )
     const current = sorted.find((e) => now.value >= e.start && now.value <= e.end)
     if (current) return { event: current, isCurrent: true }
     const next = sorted.find((e) => e.start > now.value)
@@ -111,13 +99,6 @@ const todoAssignments = computed(() =>
     upcomingAssignments.value.filter((a) => !a.completedByMe).slice(0, 5),
 )
 const doneCount = computed(() => upcomingAssignments.value.filter((a) => a.completedByMe).length)
-
-// allGroups loads after mount, so the ancestors, and with them the promo's
-// events, only join effectiveGroupIds a moment later.
-watch(
-    () => `${groupStore.effectiveGroupIds.join(',')}|${hiddenCourses.key}|${auth.ownTeacherId}`,
-    () => void load(),
-)
 </script>
 
 <template>
@@ -128,7 +109,7 @@ watch(
                 <div class="d-flex flex-column ga-6">
                     <template v-for="card in column" :key="card">
                         <template v-if="card === 'next'">
-                            <v-card v-if="loading" class="text-center pa-8">
+                            <v-card v-if="!week" class="text-center pa-8">
                                 <v-progress-circular indeterminate color="primary" size="48" />
                             </v-card>
                             <NoGroupsCard
@@ -143,6 +124,13 @@ watch(
                                 :homework="assignmentsStore.forEvent(currentOrNextEvent.event.id)"
                                 @open="assignmentsStore.openDetail"
                             />
+                            <v-card
+                                v-else-if="week.stale && week.answeredAt === null"
+                                class="pa-6 text-center text-medium-emphasis"
+                            >
+                                Planning indisponible
+                                {{ connection.online ? "pour l'instant" : 'hors ligne' }}.
+                            </v-card>
                             <NoEventsCard v-else />
                         </template>
 
@@ -164,6 +152,16 @@ watch(
                                 indeterminate
                                 color="primary"
                             />
+                            <v-card-text
+                                v-else-if="assignmentsStore.unavailable"
+                                class="text-medium-emphasis"
+                            >
+                                {{
+                                    connection.online
+                                        ? "Indisponibles pour l'instant."
+                                        : 'Indisponibles hors ligne.'
+                                }}
+                            </v-card-text>
                             <v-card-text
                                 v-else-if="todoAssignments.length === 0"
                                 class="text-medium-emphasis d-flex align-center"

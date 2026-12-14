@@ -26,6 +26,8 @@ import { registerRoute, setCatchHandler } from 'workbox-routing'
 import { NetworkFirst } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
+import type { WorkboxPlugin } from 'workbox-core'
+import { FROM_CACHE_HEADER } from '../src/lib/from-cache.js'
 
 declare let self: ServiceWorkerGlobalScope
 
@@ -42,6 +44,17 @@ cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 
 const onlyOk = new CacheableResponsePlugin({ statuses: [200] })
+
+/** Lets the page tell a copy from the server's answer, and say so. */
+const markCopies: WorkboxPlugin = {
+    cachedResponseWillBeUsed: async ({ cachedResponse }) => {
+        if (!cachedResponse) return cachedResponse
+        const { status, statusText } = cachedResponse
+        const headers = new Headers(cachedResponse.headers)
+        headers.set(FROM_CACHE_HEADER, '1')
+        return new Response(cachedResponse.body, { status, statusText, headers })
+    },
+}
 
 const pages = new NetworkFirst({
     cacheName: PAGES_CACHE,
@@ -62,6 +75,7 @@ registerRoute(
         plugins: [
             onlyOk,
             new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: CACHED_DAYS * 24 * 3600 }),
+            markCopies,
         ],
     }),
 )

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { courseProgress, semesterWindow } from '../lib/course-progress.js'
 import type { Event } from '../lib/types.js'
+import { useConnectionStore } from '../stores/connection.js'
 import { useEventsStore } from '../stores/events.js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
@@ -10,15 +11,17 @@ import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
 const eventsStore = useEventsStore()
 const groups = useGroupsStore()
 const hiddenCourses = useHiddenCoursesStore()
+const connection = useConnectionStore()
 
 const events = ref<Event[]>([])
 const loading = ref(true)
+const failed = ref(false)
 let token = 0
 
 // The hierarchy arrives after mount, and the ancestors carry the promo-wide
 // courses, so reload when they join in.
 watch(
-    () => groups.effectiveGroupIds.join(','),
+    () => `${groups.effectiveGroupIds.join(',')}|${connection.retries}`,
     async () => {
         if (import.meta.env.SSR) return
         const ids = groups.effectiveGroupIds
@@ -28,7 +31,11 @@ watch(
         try {
             const { from, to } = semesterWindow(new Date())
             const fetched = await eventsStore.fetchRange(ids, from, to)
-            if (mine === token) events.value = fetched
+            if (mine !== token) return
+            events.value = fetched
+            failed.value = false
+        } catch {
+            if (mine === token) failed.value = true
         } finally {
             if (mine === token) loading.value = false
         }
@@ -50,6 +57,9 @@ const courses = computed(() => courseProgress(events.value, new Date(), hiddenCo
         </v-card-item>
         <v-card-text>
             <v-progress-linear v-if="loading" indeterminate color="primary" />
+            <p v-else-if="failed && courses.length === 0" class="text-medium-emphasis">
+                Indisponible {{ connection.online ? "pour l'instant" : 'hors ligne' }}.
+            </p>
             <p v-else-if="courses.length === 0" class="text-medium-emphasis">
                 Aucun cours ce semestre.
             </p>
