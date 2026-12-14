@@ -10,7 +10,8 @@ import { useNotificationsStore } from '../stores/notifications.js'
 import { CAN_HIDE_COURSES, useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useGroupOverride } from '../lib/group-override.js'
 import { groupLabel } from '../lib/group-label.js'
-import type { Event, Teacher } from '../lib/types.js'
+import { nativeWeek, type PlanningOwner } from '../lib/native-planning.js'
+import { Duration, type Event, type Teacher } from '../lib/types.js'
 import WeekCalendar from '../components/WeekCalendar.vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
 import { mondayOfWeek, skipSunday } from '../lib/date.js'
@@ -119,12 +120,30 @@ onMounted(() => {
 })
 const loading = ref(false)
 
+/** Whose timetable the Android app may hold, when the page shows the account's own. */
+const nativeOwner = computed<PlanningOwner | null>(() => {
+    if (teacherId.value) return isOwnTimetable.value ? { teacherId: teacherId.value } : null
+    // Any `?group=`, as the override only resolves once the groups have loaded.
+    if (route.query.group || !groups.accountGroupId) return null
+    return { groupId: groups.accountGroupId }
+})
+// Until the groups load, a class is asked for without its ancestors: that answer
+// misses the promo-wide courses, which the app's copy has.
+const groupsLoaded = computed(() => groups.allGroups.length > 0)
+let nativeShown = false
+
 // Switching between a teacher and a group, or paging faster than the api
 // answers, would otherwise let an older response land last.
 let requestId = 0
 
 watch(
-    [teacherId, () => override.groupIds.value, date, () => hiddenTitles.value.join('\n')],
+    [
+        teacherId,
+        () => override.groupIds.value,
+        date,
+        () => hiddenTitles.value.join('\n'),
+        groupsLoaded,
+    ],
     async (
         [newTeacherId, newGroupIds, newDate, newHidden],
         [oldTeacherId, oldGroupIds, oldDate, oldHidden],
@@ -140,7 +159,9 @@ watch(
             oldGroupIds.length === newGroupIds.length &&
             newGroupIds.every((id) => oldGroupIds.includes(id))
         const sameHidden = newHidden === oldHidden
-        if (sameWeek && sameTeacher && sameHidden && (newTeacherId !== null || sameGroups)) return
+        const same = sameWeek && sameTeacher && sameHidden
+        // The groups landing matters on its own only to replace the app's copy.
+        if (same && (newTeacherId !== null || (sameGroups && !nativeShown))) return
 
         const token = ++requestId
         if (newTeacherId === null && newGroupIds.length === 0) {
@@ -149,16 +170,38 @@ watch(
             return
         }
         loading.value = true
+        nativeShown = false
+        // In the Android app, its own copy first, then the api's answer over it,
+        // unless that one failed, is older (the service worker's) or incomplete.
+        let answered = false
+        const native = nativeOwner.value
+            ? nativeWeek(nativeOwner.value, newDate as Date, hiddenTitles.value).then((week) => {
+                  if (!week || answered || token !== requestId) return week
+                  events.value = week.events
+                  nativeShown = true
+                  return week
+              })
+            : null
         try {
-            const fetched = newTeacherId
-                ? await eventsStore.fetchTeacherWeekEvents(newTeacherId, newDate as Date)
-                : await eventsStore.fetchWeekEvents(
-                      mondayOfWeek(newDate as Date),
+            const answer = newTeacherId
+                ? await eventsStore.fetchTeacherWeekAnswer(newTeacherId, newDate as Date)
+                : await eventsStore.fetchAnswer(
                       newGroupIds as string[],
+                      Duration.WEEK,
+                      mondayOfWeek(newDate as Date),
                       hiddenTitles.value,
                   )
+            const week = await native
             if (token !== requestId) return
-            events.value = fetched ?? []
+            if (week) {
+                // As of now: had the groups added ancestors, this request would be outdated.
+                const complete = newTeacherId !== null || groupsLoaded.value
+                if (!complete || answer.answeredAt === null) return
+                if (week.answeredAt !== null && answer.answeredAt < week.answeredAt) return
+            }
+            answered = true
+            nativeShown = false
+            events.value = answer.events
         } finally {
             if (token === requestId) loading.value = false
         }

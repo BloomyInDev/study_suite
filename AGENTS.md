@@ -639,6 +639,16 @@ dialog) and owns the homework dialogs, mounted once in `App.vue` by
 `openEdit` rather than mounting another copy, or a homework added in one place
 will not show in the others.
 
+### The Android app's copy of the planning
+
+The Android app syncs the account's own timetable in the background, for its
+course pill. `/planning` shows that copy first (`lib/native-planning.ts`, over the
+bridge in `lib/android-app.ts`), then the api's answer. The copy stays when the
+request fails, when its `Date` header is older than the app's sync (an answer from
+the service worker's cache), or until the groups load: before that a class is
+asked for without its ancestors. In a browser there is no bridge and none of this
+runs. The file's format is documented in the app's `Timetable.kt`; change both.
+
 ### Teacher accounts
 
 A teacher has no class, so the views key on the account instead:

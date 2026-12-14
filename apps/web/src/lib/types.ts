@@ -43,6 +43,16 @@ export interface Event extends Omit<ApiEvent, 'startDate' | 'endDate'> {
     end: Date
 }
 
+export interface WeekAnswer {
+    events: Event[]
+    /**
+     * When the server sent it, in epoch ms by its own clock. The service worker
+     * falls back on an old answer when the network fails, and this tells. Null
+     * when the api answered with an error, `events` being empty then.
+     */
+    answeredAt: number | null
+}
+
 export interface TeacherWithDetails extends Teacher {
     available: boolean
     currentEvent: Event | null
