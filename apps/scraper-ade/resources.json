@@ -16,7 +16,7 @@
   },
   {
     "id": "4518",
-    "path": "Iutm > Iutm > options inter-d?partements > LV2 Espagnol B",
+    "path": "Iutm > Iutm > options inter-départements > LV2 Espagnol B",
     "name": "LV2 Espagnol B"
   },
   {
@@ -61,12 +61,12 @@
   },
   {
     "id": "7336",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S5 > IID",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S5 > IID",
     "name": "IID"
   },
   {
     "id": "7343",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S6 > IIC",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S6 > IIC",
     "name": "IIC"
   },
   {
@@ -81,7 +81,7 @@
   },
   {
     "id": "7411",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-2 > S?te > S6a",
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-2 > Sète > S6a",
     "name": "S6a"
   },
   {
@@ -116,8 +116,8 @@
   },
   {
     "id": "8708",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Sp? EME Ss-Gr1",
-    "name": "S5 FIFA - Sp? EME Ss-Gr1"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Spé EME Ss-Gr1",
+    "name": "S5 FIFA - Spé EME Ss-Gr1"
   },
   {
     "id": "8730",
@@ -146,22 +146,22 @@
   },
   {
     "id": "9429",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Sp? ESE Gr1",
-    "name": "S5 FIFA - Sp? ESE Gr1"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Spé ESE Gr1",
+    "name": "S5 FIFA - Spé ESE Gr1"
   },
   {
     "id": "10580",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDA > 2_BMB-1",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDA > 2_BMB-1",
     "name": "2_BMB-1"
   },
   {
     "id": "10582",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDA > 2_BMB-2",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDA > 2_BMB-2",
     "name": "2_BMB-2"
   },
   {
     "id": "10718",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDB > 2_BMB-3",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDB > 2_BMB-3",
     "name": "2_BMB-3"
   },
   {
@@ -176,7 +176,7 @@
   },
   {
     "id": "10741",
-    "path": "Iutm > Iutm > G?nie bio > _ext > BAE_Exp_Niv2",
+    "path": "Iutm > Iutm > Génie bio > _ext > BAE_Exp_Niv2",
     "name": "BAE_Exp_Niv2"
   },
   {
@@ -201,12 +201,12 @@
   },
   {
     "id": "10787",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S1 > IIC",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S1 > IIC",
     "name": "IIC"
   },
   {
     "id": "10788",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S1 > IIIE",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S1 > IIIE",
     "name": "IIIE"
   },
   {
@@ -221,7 +221,7 @@
   },
   {
     "id": "10804",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S3 > IID",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S3 > IID",
     "name": "IID"
   },
   {
@@ -236,12 +236,12 @@
   },
   {
     "id": "10820",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S3 > IA",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S3 > IA",
     "name": "IA"
   },
   {
     "id": "10833",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S1 > IB",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S1 > IB",
     "name": "IB"
   },
   {
@@ -256,7 +256,7 @@
   },
   {
     "id": "10838",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S1 > IIIF",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S1 > IIIF",
     "name": "IIIF"
   },
   {
@@ -271,12 +271,12 @@
   },
   {
     "id": "10877",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S1 > IA",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S1 > IA",
     "name": "IA"
   },
   {
     "id": "10882",
-    "path": "Iutm > Iutm > G?nie bio > _BAE > TD > BAE-S3A",
+    "path": "Iutm > Iutm > Génie bio > _BAE > TD > BAE-S3A",
     "name": "BAE-S3A"
   },
   {
@@ -286,12 +286,12 @@
   },
   {
     "id": "10887",
-    "path": "Iutm > Iutm > GEII > LP CAIEE > ?tudiants LP CAIEE Gr1",
-    "name": "?tudiants LP CAIEE Gr1"
+    "path": "Iutm > Iutm > GEII > LP CAIEE > étudiants LP CAIEE Gr1",
+    "name": "étudiants LP CAIEE Gr1"
   },
   {
     "id": "10888",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S3 > IIC",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S3 > IIC",
     "name": "IIC"
   },
   {
@@ -306,12 +306,12 @@
   },
   {
     "id": "10911",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S3 > IB",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S3 > IB",
     "name": "IB"
   },
   {
     "id": "10912",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S1 > IID",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S1 > IID",
     "name": "IID"
   },
   {
@@ -331,7 +331,7 @@
   },
   {
     "id": "10928",
-    "path": "Iutm > Iutm > G?nie bio > NAH > TD > NAH-S1",
+    "path": "Iutm > Iutm > Génie bio > NAH > TD > NAH-S1",
     "name": "NAH-S1"
   },
   {
@@ -416,17 +416,17 @@
   },
   {
     "id": "10989",
-    "path": "Iutm > Iutm > TC > LP Gestion des achats dans les march?s publics > Etudiants Licence Achat",
+    "path": "Iutm > Iutm > TC > LP Gestion des achats dans les marchés publics > Etudiants Licence Achat",
     "name": "Etudiants Licence Achat"
   },
   {
     "id": "10991",
-    "path": "Iutm > Iutm > G?nie bio > _ext > Public",
+    "path": "Iutm > Iutm > Génie bio > _ext > Public",
     "name": "Public"
   },
   {
     "id": "10999",
-    "path": "Iutm > Iutm > TC > LP Technico-commercial ? l'international > Etudiants LPro TCI",
+    "path": "Iutm > Iutm > TC > LP Technico-commercial à l'international > Etudiants LPro TCI",
     "name": "Etudiants LPro TCI"
   },
   {
@@ -446,8 +446,8 @@
   },
   {
     "id": "11043",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Sp? EME-SG1",
-    "name": "S6 FIFA - Sp? EME-SG1"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Spé EME-SG1",
+    "name": "S6 FIFA - Spé EME-SG1"
   },
   {
     "id": "11047",
@@ -466,8 +466,8 @@
   },
   {
     "id": "11096",
-    "path": "Iutm > Iutm > GEII > LP CAIEE > ?tudiants LP CAIEE Gr2",
-    "name": "?tudiants LP CAIEE Gr2"
+    "path": "Iutm > Iutm > GEII > LP CAIEE > étudiants LP CAIEE Gr2",
+    "name": "étudiants LP CAIEE Gr2"
   },
   {
     "id": "11099",
@@ -501,7 +501,7 @@
   },
   {
     "id": "11134",
-    "path": "Iutm > Iutm > G?nie bio > _BAE > TD > BAE-S1",
+    "path": "Iutm > Iutm > Génie bio > _BAE > TD > BAE-S1",
     "name": "BAE-S1"
   },
   {
@@ -521,7 +521,7 @@
   },
   {
     "id": "11153",
-    "path": "Iutm > Iutm > G?nie bio > _BAE > TD > BAE-S2",
+    "path": "Iutm > Iutm > Génie bio > _BAE > TD > BAE-S2",
     "name": "BAE-S2"
   },
   {
@@ -641,7 +641,7 @@
   },
   {
     "id": "11526",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDB > 2_BMB-4",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDB > 2_BMB-4",
     "name": "2_BMB-4"
   },
   {
@@ -656,7 +656,7 @@
   },
   {
     "id": "12060",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S5 > IA",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S5 > IA",
     "name": "IA"
   },
   {
@@ -666,32 +666,32 @@
   },
   {
     "id": "12474",
-    "path": "Iutm > Iutm > G?nie bio > NAH > TD > NAH-S2",
+    "path": "Iutm > Iutm > Génie bio > NAH > TD > NAH-S2",
     "name": "NAH-S2"
   },
   {
     "id": "13042",
-    "path": "Iutm > Iutm > G?nie bio > BUT3_GB > 3_TDA > 3_BMB-1",
+    "path": "Iutm > Iutm > Génie bio > BUT3_GB > 3_TDA > 3_BMB-1",
     "name": "3_BMB-1"
   },
   {
     "id": "13194",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S5 > IB",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S5 > IB",
     "name": "IB"
   },
   {
     "id": "14721",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S5 > IIC",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S5 > IIC",
     "name": "IIC"
   },
   {
     "id": "14724",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S6 > IA",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S6 > IA",
     "name": "IA"
   },
   {
     "id": "15192",
-    "path": "Iutm > Iutm > Chimie S?te > LP GASTE > Gp E",
+    "path": "Iutm > Iutm > Chimie Sète > LP GASTE > Gp E",
     "name": "Gp E"
   },
   {
@@ -706,7 +706,7 @@
   },
   {
     "id": "15847",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDC > 2_DN-1",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDC > 2_DN-1",
     "name": "2_DN-1"
   },
   {
@@ -721,33 +721,33 @@
   },
   {
     "id": "25861",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Sp? ESE-SG1",
-    "name": "S6 FIFA - Sp? ESE-SG1"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Spé ESE-SG1",
+    "name": "S6 FIFA - Spé ESE-SG1"
   },
   {
     "id": "25862",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Sp? EME-SG2",
-    "name": "S6 FIFA - Sp? EME-SG2"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Spé EME-SG2",
+    "name": "S6 FIFA - Spé EME-SG2"
   },
   {
     "id": "25863",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FA - Sp? AII",
-    "name": "S6 FA - Sp? AII"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FA - Spé AII",
+    "name": "S6 FA - Spé AII"
   },
   {
     "id": "25866",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Sp? ESE Gr2",
-    "name": "S5 FIFA - Sp? ESE Gr2"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Spé ESE Gr2",
+    "name": "S5 FIFA - Spé ESE Gr2"
   },
   {
     "id": "25867",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Sp? EME Ss-Gr2",
-    "name": "S5 FIFA - Sp? EME Ss-Gr2"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FIFA - Spé EME Ss-Gr2",
+    "name": "S5 FIFA - Spé EME Ss-Gr2"
   },
   {
     "id": "25868",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FA - Sp? AII",
-    "name": "S5 FA - Sp? AII"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S5 FA > S5 FA - tous > S5 FA - Spé AII",
+    "name": "S5 FA - Spé AII"
   },
   {
     "id": "25872",
@@ -771,8 +771,8 @@
   },
   {
     "id": "25880",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A3-Semestre-5 > G-S?te > G-S?te",
-    "name": "G-S?te"
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A3-Semestre-5 > G-Sète > G-Sète",
+    "name": "G-Sète"
   },
   {
     "id": "25907",
@@ -786,7 +786,7 @@
   },
   {
     "id": "25961",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S6 > IB",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S6 > IB",
     "name": "IB"
   },
   {
@@ -796,7 +796,7 @@
   },
   {
     "id": "25970",
-    "path": "Iutm > Iutm > Chimie S?te > BUT3 Chimie > BUT3 S6 > IID",
+    "path": "Iutm > Iutm > Chimie Sète > BUT3 Chimie > BUT3 S6 > IID",
     "name": "IID"
   },
   {
@@ -856,82 +856,82 @@
   },
   {
     "id": "30749",
-    "path": "Iutm > Iutm > GEA S?te > BUT 2A PROMO FI > BUT2 TP1",
+    "path": "Iutm > Iutm > GEA Sète > BUT 2A PROMO FI > BUT2 TP1",
     "name": "BUT2 TP1"
   },
   {
     "id": "30750",
-    "path": "Iutm > Iutm > GEA S?te > BUT 2A PROMO FI > BUT2 TP2",
+    "path": "Iutm > Iutm > GEA Sète > BUT 2A PROMO FI > BUT2 TP2",
     "name": "BUT2 TP2"
   },
   {
     "id": "31091",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDC > 2_DN-2",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDC > 2_DN-2",
     "name": "2_DN-2"
   },
   {
     "id": "31313",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDD > 2_SAB-1",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDD > 2_SAB-1",
     "name": "2_SAB-1"
   },
   {
     "id": "31314",
-    "path": "Iutm > Iutm > G?nie bio > BUT2_GB > 2_TDD > 2_SAB-2",
+    "path": "Iutm > Iutm > Génie bio > BUT2_GB > 2_TDD > 2_SAB-2",
     "name": "2_SAB-2"
   },
   {
     "id": "32031",
-    "path": "Iutm > Iutm > G?nie bio > BUT3_GB > 3_TDA > 3_BMB-2",
+    "path": "Iutm > Iutm > Génie bio > BUT3_GB > 3_TDA > 3_BMB-2",
     "name": "3_BMB-2"
   },
   {
     "id": "32032",
-    "path": "Iutm > Iutm > G?nie bio > BUT3_GB > 3_TDB > 3_BMB-3",
+    "path": "Iutm > Iutm > Génie bio > BUT3_GB > 3_TDB > 3_BMB-3",
     "name": "3_BMB-3"
   },
   {
     "id": "32033",
-    "path": "Iutm > Iutm > G?nie bio > BUT3_GB > 3_TDB > 3_BMB-4",
+    "path": "Iutm > Iutm > Génie bio > BUT3_GB > 3_TDB > 3_BMB-4",
     "name": "3_BMB-4"
   },
   {
     "id": "32623",
-    "path": "Iutm > Iutm > GEA S?te > BUT 2A PROMO FA > BUT2 TP1 FA",
+    "path": "Iutm > Iutm > GEA Sète > BUT 2A PROMO FA > BUT2 TP1 FA",
     "name": "BUT2 TP1 FA"
   },
   {
     "id": "32624",
-    "path": "Iutm > Iutm > GEA S?te > BUT 2A PROMO FA > BUT2 TP2 FA",
+    "path": "Iutm > Iutm > GEA Sète > BUT 2A PROMO FA > BUT2 TP2 FA",
     "name": "BUT2 TP2 FA"
   },
   {
     "id": "32626",
-    "path": "Iutm > Iutm > GEA S?te > BUT 3A PROMO FA > BUT3 TP2 FA",
+    "path": "Iutm > Iutm > GEA Sète > BUT 3A PROMO FA > BUT3 TP2 FA",
     "name": "BUT3 TP2 FA"
   },
   {
     "id": "32627",
-    "path": "Iutm > Iutm > GEA S?te > BUT 3A PROMO FA > BUT3 TP1 FA",
+    "path": "Iutm > Iutm > GEA Sète > BUT 3A PROMO FA > BUT3 TP1 FA",
     "name": "BUT3 TP1 FA"
   },
   {
     "id": "32629",
-    "path": "Iutm > Iutm > GEA S?te > BUT 3A PROMO FI > BUT3 TP2",
+    "path": "Iutm > Iutm > GEA Sète > BUT 3A PROMO FI > BUT3 TP2",
     "name": "BUT3 TP2"
   },
   {
     "id": "32632",
-    "path": "Iutm > Iutm > GEA S?te > BUT 3A PROMO FI > BUT3 TP1",
+    "path": "Iutm > Iutm > GEA Sète > BUT 3A PROMO FI > BUT3 TP1",
     "name": "BUT3 TP1"
   },
   {
     "id": "32669",
-    "path": "Iutm > Iutm > G?nie bio > BUT3_GB > 3_TDC > 3_DN-1",
+    "path": "Iutm > Iutm > Génie bio > BUT3_GB > 3_TDC > 3_DN-1",
     "name": "3_DN-1"
   },
   {
     "id": "32707",
-    "path": "Iutm > Iutm > G?nie bio > BUT3_GB > 3_TDD > 3_SAB-1",
+    "path": "Iutm > Iutm > Génie bio > BUT3_GB > 3_TDD > 3_SAB-1",
     "name": "3_SAB-1"
   },
   {
@@ -961,107 +961,107 @@
   },
   {
     "id": "33245",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-1 > S?te > S?teB",
-    "name": "S?teB"
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-1 > Sète > SèteB",
+    "name": "SèteB"
   },
   {
     "id": "33304",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-1 > S?te > S?teA",
-    "name": "S?teA"
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-1 > Sète > SèteA",
+    "name": "SèteA"
   },
   {
     "id": "33339",
-    "path": "Iutm > Iutm > G?nie bio > BUT3_GB > 3_TDD > 3_SAB-2",
+    "path": "Iutm > Iutm > Génie bio > BUT3_GB > 3_TDD > 3_SAB-2",
     "name": "3_SAB-2"
   },
   {
     "id": "33987",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S2 > IA",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S2 > IA",
     "name": "IA"
   },
   {
     "id": "33989",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S2 > IB",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S2 > IB",
     "name": "IB"
   },
   {
     "id": "33993",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S2 > IIIF",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S2 > IIIF",
     "name": "IIIF"
   },
   {
     "id": "33995",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S2 > IIIE",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S2 > IIIE",
     "name": "IIIE"
   },
   {
     "id": "33997",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S2 > IIC",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S2 > IIC",
     "name": "IIC"
   },
   {
     "id": "34033",
-    "path": "Iutm > Iutm > Chimie S?te > BUT1 Chimie > BUT1 S2 > IID",
+    "path": "Iutm > Iutm > Chimie Sète > BUT1 Chimie > BUT1 S2 > IID",
     "name": "IID"
   },
   {
     "id": "35747",
-    "path": "Iutm > Iutm > Chimie S?te > LP GASTE > Gp C",
+    "path": "Iutm > Iutm > Chimie Sète > LP GASTE > Gp C",
     "name": "Gp C"
   },
   {
     "id": "35748",
-    "path": "Iutm > Iutm > Chimie S?te > LP GASTE > Gp D",
+    "path": "Iutm > Iutm > Chimie Sète > LP GASTE > Gp D",
     "name": "Gp D"
   },
   {
     "id": "35749",
-    "path": "Iutm > Iutm > Chimie S?te > LP GASTE > Gp B",
+    "path": "Iutm > Iutm > Chimie Sète > LP GASTE > Gp B",
     "name": "Gp B"
   },
   {
     "id": "35750",
-    "path": "Iutm > Iutm > Chimie S?te > LP GASTE > Gp A",
+    "path": "Iutm > Iutm > Chimie Sète > LP GASTE > Gp A",
     "name": "Gp A"
   },
   {
     "id": "50539",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDA > 1_BMB-1",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDA > 1_BMB-1",
     "name": "1_BMB-1"
   },
   {
     "id": "50540",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDD > 1_SAB-2",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDD > 1_SAB-2",
     "name": "1_SAB-2"
   },
   {
     "id": "50541",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDB > 1_BMB-3",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDB > 1_BMB-3",
     "name": "1_BMB-3"
   },
   {
     "id": "50546",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDA > 1_BMB-2",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDA > 1_BMB-2",
     "name": "1_BMB-2"
   },
   {
     "id": "50547",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDC > 1_DN-1",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDC > 1_DN-1",
     "name": "1_DN-1"
   },
   {
     "id": "50548",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDB > 1_BMB-4",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDB > 1_BMB-4",
     "name": "1_BMB-4"
   },
   {
     "id": "50571",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDD > 1_SAB-1",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDD > 1_SAB-1",
     "name": "1_SAB-1"
   },
   {
     "id": "50596",
-    "path": "Iutm > Iutm > G?nie bio > BUT1_GB > 1_TDC > 1_DN-2",
+    "path": "Iutm > Iutm > Génie bio > BUT1_GB > 1_TDC > 1_DN-2",
     "name": "1_DN-2"
   },
   {
@@ -1071,7 +1071,7 @@
   },
   {
     "id": "52610",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-2 > S?te > S6b",
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A1-Semestre-2 > Sète > S6b",
     "name": "S6b"
   },
   {
@@ -1096,13 +1096,13 @@
   },
   {
     "id": "54504",
-    "path": "Iutm > Iutm > options inter-d?partements > LV2 Espagnol A",
+    "path": "Iutm > Iutm > options inter-départements > LV2 Espagnol A",
     "name": "LV2 Espagnol A"
   },
   {
     "id": "54873",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A3-Semestre-6 > G-S?te > G-S?te",
-    "name": "G-S?te"
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A3-Semestre-6 > G-Sète > G-Sète",
+    "name": "G-Sète"
   },
   {
     "id": "54875",
@@ -1266,8 +1266,8 @@
   },
   {
     "id": "55874",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A2-Semestre-3 > Q-S?te > Q-S?teA",
-    "name": "Q-S?teA"
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A2-Semestre-3 > Q-Sète > Q-SèteA",
+    "name": "Q-SèteA"
   },
   {
     "id": "55922",
@@ -1276,27 +1276,27 @@
   },
   {
     "id": "56081",
-    "path": "Iutm > Iutm > options inter-d?partements > LV2 Allemand",
+    "path": "Iutm > Iutm > options inter-départements > LV2 Allemand",
     "name": "LV2 Allemand"
   },
   {
     "id": "56082",
-    "path": "Iutm > Iutm > options inter-d?partements > LV2 Italien",
+    "path": "Iutm > Iutm > options inter-départements > LV2 Italien",
     "name": "LV2 Italien"
   },
   {
     "id": "56485",
-    "path": "Iutm > Iutm > GEA S?te > BUT 1A PROMO > BUT1 TP1",
+    "path": "Iutm > Iutm > GEA Sète > BUT 1A PROMO > BUT1 TP1",
     "name": "BUT1 TP1"
   },
   {
     "id": "56487",
-    "path": "Iutm > Iutm > GEA S?te > BUT 1A PROMO > BUT1 TP2",
+    "path": "Iutm > Iutm > GEA Sète > BUT 1A PROMO > BUT1 TP2",
     "name": "BUT1 TP2"
   },
   {
     "id": "57215",
-    "path": "Iutm > Iutm > options inter-d?partements > FLE",
+    "path": "Iutm > Iutm > options inter-départements > FLE",
     "name": "FLE"
   },
   {
@@ -1336,22 +1336,22 @@
   },
   {
     "id": "59371",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S4 > IA",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S4 > IA",
     "name": "IA"
   },
   {
     "id": "59372",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S4 > IB",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S4 > IB",
     "name": "IB"
   },
   {
     "id": "59373",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S4 > IIC",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S4 > IIC",
     "name": "IIC"
   },
   {
     "id": "59374",
-    "path": "Iutm > Iutm > Chimie S?te > BUT2 Chimie > BUT2 S4 > IID",
+    "path": "Iutm > Iutm > Chimie Sète > BUT2 Chimie > BUT2 S4 > IID",
     "name": "IID"
   },
   {
@@ -1381,8 +1381,8 @@
   },
   {
     "id": "60251",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A2-Semestre-3 > Q-S?te > Q-S?teB",
-    "name": "Q-S?teB"
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A2-Semestre-3 > Q-Sète > Q-SèteB",
+    "name": "Q-SèteB"
   },
   {
     "id": "62383",
@@ -1396,7 +1396,7 @@
   },
   {
     "id": "64423",
-    "path": "Iutm > Iutm > G?nie bio > _BAE > TD > BAE-S3B",
+    "path": "Iutm > Iutm > Génie bio > _BAE > TD > BAE-S3B",
     "name": "BAE-S3B"
   },
   {
@@ -1481,8 +1481,8 @@
   },
   {
     "id": "73718",
-    "path": "Iutm > Iutm > Informatique > BUT Informatique > A2-Semestre-4 > Q-S?te > S?te",
-    "name": "S?te"
+    "path": "Iutm > Iutm > Informatique > BUT Informatique > A2-Semestre-4 > Q-Sète > Sète",
+    "name": "Sète"
   },
   {
     "id": "82612",
@@ -1541,7 +1541,7 @@
   },
   {
     "id": "97217",
-    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Sp? ESE-SG2",
-    "name": "S6 FIFA - Sp? ESE-SG2"
+    "path": "Iutm > Iutm > GEII > BUT GEII FA > S6 FA > S6 FA > S6 FIFA - Spé ESE-SG2",
+    "name": "S6 FIFA - Spé ESE-SG2"
   }
 ]
