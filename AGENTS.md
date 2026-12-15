@@ -614,7 +614,6 @@ Vue 3 + Vuetify 3 + Pinia SPA.
 | `/auth/callback` | none | AuthCallbackView |
 | `/` | none | HomeView |
 | `/planning` | none | PlanningView |
-| `/planning/compare` | none | PlanningComparisonView |
 | `/teachers` | none | TeachersView |
 | `/rooms` | none | RoomsView |
 | `/profile` | user | ProfileView |
