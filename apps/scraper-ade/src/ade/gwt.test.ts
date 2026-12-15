@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { GwtReader, parseResponse } from './gwt.js'
+import { GwtReader, mergeCookies, parseResponse } from './gwt.js'
 
 describe('parseResponse', () => {
     it('reads the stream back to front and splits off the string table', () => {
@@ -47,5 +47,17 @@ describe('GwtReader', () => {
     it('fails loudly on a class it cannot read', () => {
         const r = new GwtReader([1], ['com.example.Unknown/1'], {})
         expect(() => r.object()).toThrow(/Unknown GWT type com.example.Unknown/)
+    })
+})
+
+describe('mergeCookies', () => {
+    it('replaces a cookie the server sets again and keeps the others', () => {
+        expect(
+            mergeCookies('JSESSIONID=old; other=1', ['JSESSIONID=new; Path=/direct; HttpOnly']),
+        ).toBe('JSESSIONID=new; other=1')
+    })
+
+    it('starts from an empty jar', () => {
+        expect(mergeCookies('', ['JSESSIONID=a; Path=/direct'])).toBe('JSESSIONID=a')
     })
 })

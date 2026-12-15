@@ -212,5 +212,19 @@ export async function postRpc(
         },
         body,
     })
+    // Since ADE's December 2026 upgrade, login hands out a new JSESSIONID and
+    // every later call made with the old one answers GwtInvalidIdentifier.
+    target.cookie = mergeCookies(target.cookie, res.headers.getSetCookie?.() ?? [])
     return res.text()
+}
+
+/** `jar` with the `name=value` of each Set-Cookie header put in, by name. */
+export function mergeCookies(jar: string, setCookies: readonly string[]): string {
+    const byName = new Map<string, string>()
+    for (const pair of [...jar.split(';'), ...setCookies.map((c) => c.split(';')[0] ?? '')]) {
+        const trimmed = pair.trim()
+        const eq = trimmed.indexOf('=')
+        if (eq > 0) byName.set(trimmed.slice(0, eq), trimmed)
+    }
+    return [...byName.values()].join('; ')
 }
