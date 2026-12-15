@@ -132,6 +132,13 @@ const { week, loading } = useWeek({
     owner: () => nativeOwner.value,
 })
 const events = computed(() => week.value?.events ?? [])
+// Two picked groups or more each keep a lane of the grid, so their courses
+// do not mix. The account's own groups are one timetable and share it.
+const lanes = computed(() =>
+    !teacherId.value && override.matched.value.length > 1
+        ? override.matched.value.map((g) => new Set(groups.withAncestors([g.id])))
+        : undefined,
+)
 
 const notifications = useNotificationsStore()
 
@@ -242,7 +249,13 @@ async function copyLink() {
                 </v-btn>
             </div>
         </v-alert>
-        <WeekCalendar v-model="date" :events="events" :loading="loading" :view-toggle="false">
+        <WeekCalendar
+            v-model="date"
+            :events="events"
+            :loading="loading"
+            :lanes="lanes"
+            :view-toggle="false"
+        >
             <template #prepend>
                 <v-autocomplete
                     v-if="!teacherId || isOwnTimetable"
