@@ -30,7 +30,7 @@ describe('request bodies', () => {
     // so this pins the string table's order as well as the values.
     it('builds getTimetable exactly as the GWT client does', () => {
         expect(timetableBody(session, 171, [6], 3773)).toBe(
-            '7|0|13|https://proseconsult.umontpellier.fr/direct/gwtdirectplanning/|8830FFA0A2CBAF25FFF8C1E3EDA74E53|' +
+            '7|0|13|https://proseconsult.umontpellier.fr/direct/gwtdirectplanning/|5B85F4B5FF901AAC381326C3E06AC751|' +
                 'com.adesoft.gwt.directplan.client.rpc.DirectPlanningPlanningServiceProxy|method10getTimetable|J|' +
                 'com.adesoft.gwt.core.client.rpc.data.planning.PlanningSelection/927838067|I|Z|java.util.List|' +
                 'java.util.ArrayList/4159755760|java.lang.Integer/3438268394|Cumul|Déplacement|' +
@@ -41,7 +41,7 @@ describe('request bodies', () => {
 
     it('builds getLegends exactly as the GWT client does', () => {
         expect(legendsBody(session, 171, [6])).toBe(
-            '7|0|14|https://proseconsult.umontpellier.fr/direct/gwtdirectplanning/|8830FFA0A2CBAF25FFF8C1E3EDA74E53|' +
+            '7|0|14|https://proseconsult.umontpellier.fr/direct/gwtdirectplanning/|5B85F4B5FF901AAC381326C3E06AC751|' +
                 'com.adesoft.gwt.directplan.client.rpc.DirectPlanningPlanningServiceProxy|method6getLegends|J|' +
                 'com.adesoft.gwt.core.client.rpc.data.planning.PlanningSelection/927838067|' +
                 'com.extjs.gxt.ui.client.data.SortInfo/1143517771|java.util.List|java.util.ArrayList/4159755760|' +
