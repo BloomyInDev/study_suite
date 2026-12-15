@@ -9,21 +9,21 @@
  * `//EX`, which is thrown rather than read as an empty planning.
  */
 
-export const PERMUTATION = 'B6FB4BD1F96498A84974F1F52B318B82'
+export const PERMUTATION = 'FE2778F7A578C5993B0B4CFA751250A3'
 
 /** The strong name of each service interface, from the compiled client. */
 export const SERVICES = {
     DirectPlanningServiceProxy: {
         iface: 'com.adesoft.gwt.directplan.client.rpc.DirectPlanningServiceProxy',
-        policy: '067818807965393FC5DCF6AECC2CA8EC',
+        policy: 'E07660201B4B36F3E98F8913F3D3DB01',
     },
     DirectPlanningPlanningServiceProxy: {
         iface: 'com.adesoft.gwt.directplan.client.rpc.DirectPlanningPlanningServiceProxy',
-        policy: '8830FFA0A2CBAF25FFF8C1E3EDA74E53',
+        policy: '5B85F4B5FF901AAC381326C3E06AC751',
     },
     ConfigurationServiceProxy: {
         iface: 'com.adesoft.gwt.core.client.rpc.ConfigurationServiceProxy',
-        policy: '0513C80A56E7DA3488A651BBD7D3690F',
+        policy: 'EF3C90C386D8FC5AC360EBC475A862C9',
     },
 } as const
 
@@ -212,5 +212,19 @@ export async function postRpc(
         },
         body,
     })
+    // Since ADE's December 2026 upgrade, login hands out a new JSESSIONID and
+    // every later call made with the old one answers GwtInvalidIdentifier.
+    target.cookie = mergeCookies(target.cookie, res.headers.getSetCookie?.() ?? [])
     return res.text()
+}
+
+/** `jar` with the `name=value` of each Set-Cookie header put in, by name. */
+export function mergeCookies(jar: string, setCookies: readonly string[]): string {
+    const byName = new Map<string, string>()
+    for (const pair of [...jar.split(';'), ...setCookies.map((c) => c.split(';')[0] ?? '')]) {
+        const trimmed = pair.trim()
+        const eq = trimmed.indexOf('=')
+        if (eq > 0) byName.set(trimmed.slice(0, eq), trimmed)
+    }
+    return [...byName.values()].join('; ')
 }

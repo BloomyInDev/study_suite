@@ -39,7 +39,7 @@ function longToB64LE(value: bigint): string {
 function buildLoginBody(moduleBase: string, dataParam: string, connectionId: string): string {
     const strings = [
         moduleBase,
-        '067818807965393FC5DCF6AECC2CA8EC',
+        'E07660201B4B36F3E98F8913F3D3DB01',
         'com.adesoft.gwt.directplan.client.rpc.DirectPlanningServiceProxy',
         'method1login',
         'J',
@@ -48,15 +48,18 @@ function buildLoginBody(moduleBase: string, dataParam: string, connectionId: str
         'com.adesoft.gwt.directplan.client.rpc.data.DirectLoginRequest/635437471',
         dataParam,
         '',
+        'java.lang.String/2004016611',
+        'fr',
     ]
     const values = [
         '1',
         '2',
         '3',
         '4',
-        '3',
+        '4',
         '5',
         '6',
+        '11',
         '7',
         connectionId,
         '8',
@@ -70,6 +73,8 @@ function buildLoginBody(moduleBase: string, dataParam: string, connectionId: str
         '-1',
         '0',
         '0',
+        // The locale, a parameter since ADE's December 2026 upgrade.
+        '12',
         '0',
     ]
     return `7|0|${strings.length}|${strings.join('|')}|${values.join('|')}|`
