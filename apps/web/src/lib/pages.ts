@@ -36,11 +36,6 @@ export const PAGES: PageSeo[] = [
         description: 'Les cours ajoutés, supprimés, déplacés ou modifiés ces derniers jours.',
     },
     {
-        path: '/planning/compare',
-        title: 'Comparer les plannings',
-        description: 'Les emplois du temps de plusieurs groupes, côte à côte.',
-    },
-    {
         path: '/groups',
         title: 'Groupes en ce moment',
         description: 'Le cours en cours de chaque groupe.',

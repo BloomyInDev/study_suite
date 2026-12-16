@@ -21,8 +21,7 @@ import { parisDayFromKey } from '@studysuite/shared/time'
 
 const { mobile, width, height } = useDisplay()
 // Below this the toolbar's buttons and the day arrows no longer share a row
-// (measured with the "N masqués" chip showing), so all but compare fold into a
-// menu: compare is the one people kept missing.
+// (measured with the "N masqués" chip showing), so they fold into a menu.
 // A phone keeps the overflow menu on its side too, where it is wider than 640px.
 const compactToolbar = computed(() => width.value < 640 || isPhone(width.value, height.value))
 // The overflow menu's view entries; "auto" follows the phone's orientation.
@@ -132,6 +131,13 @@ const { week, loading } = useWeek({
     owner: () => nativeOwner.value,
 })
 const events = computed(() => week.value?.events ?? [])
+// Two picked groups or more each keep a lane of the grid, so their courses
+// do not mix. The account's own groups are one timetable and share it.
+const lanes = computed(() =>
+    !teacherId.value && override.matched.value.length > 1
+        ? override.matched.value.map((g) => new Set(groups.withAncestors([g.id])))
+        : undefined,
+)
 
 const notifications = useNotificationsStore()
 
@@ -242,7 +248,13 @@ async function copyLink() {
                 </v-btn>
             </div>
         </v-alert>
-        <WeekCalendar v-model="date" :events="events" :loading="loading" :view-toggle="false">
+        <WeekCalendar
+            v-model="date"
+            :events="events"
+            :loading="loading"
+            :lanes="lanes"
+            :view-toggle="false"
+        >
             <template #prepend>
                 <v-autocomplete
                     v-if="!teacherId || isOwnTimetable"
@@ -308,20 +320,6 @@ async function copyLink() {
                         </template>
                     </v-tooltip>
                 </template>
-                <!-- Labelled wherever it fits: an icon alone went unnoticed. -->
-                <v-tooltip text="Comparer" location="start" :disabled="!compactToolbar">
-                    <template #activator="{ props }">
-                        <v-btn
-                            v-bind="props"
-                            variant="tonal"
-                            to="/planning/compare"
-                            :icon="compactToolbar ? 'mdi-calendar-multiple' : undefined"
-                            :prepend-icon="compactToolbar ? undefined : 'mdi-calendar-multiple'"
-                            :text="compactToolbar ? undefined : 'Comparer'"
-                            :size="mobile ? 'small' : undefined"
-                        />
-                    </template>
-                </v-tooltip>
                 <v-menu v-if="compactToolbar" location="bottom end">
                     <template #activator="{ props }">
                         <v-btn

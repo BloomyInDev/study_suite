@@ -15,6 +15,7 @@ import {
 } from '../lib/date.js'
 import { useCalendarView, type CalendarView } from '../lib/calendar-view.js'
 import { useNow } from '../lib/use-now.js'
+import { laneOverlapMode } from '../lib/group-lanes.js'
 
 const props = withDefaults(
     defineProps<{
@@ -29,8 +30,20 @@ const props = withDefaults(
          * own switch with the `append` slot's `mode` and `setMode`.
          */
         viewToggle?: boolean
+        /**
+         * Several groups' plannings side by side: one set of group ids per lane,
+         * each a picked group and its ancestors. See `lib/group-lanes.ts`.
+         */
+        lanes?: ReadonlySet<string>[]
     }>(),
-    { loading: false, keyboardNav: true, height: undefined, minHeight: 400, viewToggle: true },
+    {
+        loading: false,
+        keyboardNav: true,
+        height: undefined,
+        minHeight: 400,
+        viewToggle: true,
+        lanes: undefined,
+    },
 )
 
 const date = defineModel<Date>({ required: true })
@@ -72,6 +85,10 @@ const calendarEvents = computed(() =>
         timed: true,
         full: e,
     })),
+)
+
+const overlapMode = computed(() =>
+    props.lanes && props.lanes.length > 1 ? laneOverlapMode(props.lanes) : 'column',
 )
 
 const previous = () => previousDay(date, showWeek.value ? 7 : 1)
@@ -148,7 +165,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
             :interval-format="formatInterval"
             :first-interval="7"
             :interval-count="13"
-            event-overlap-mode="column"
+            :event-overlap-mode="overlapMode"
         >
             <template #event="{ event }">
                 <CalendarEvent :event="event" />

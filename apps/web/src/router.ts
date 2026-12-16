@@ -14,10 +14,8 @@ export const routes: RouteRecordRaw[] = [
         path: '/planning/changes',
         component: () => import('./views/PlanningChangesView.vue'),
     },
-    {
-        path: '/planning/compare',
-        component: () => import('./views/PlanningComparisonView.vue'),
-    },
+    // Comparing is the planning's own group picker now; old links land there.
+    { path: '/planning/compare', redirect: '/planning' },
     {
         path: '/teachers',
         component: () => import('./views/TeachersView.vue'),
