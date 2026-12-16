@@ -5,6 +5,7 @@ import { useConnectionStore } from '../stores/connection.js'
 import { useEventsStore } from '../stores/events.js'
 import type { Event, Room } from '../lib/types.js'
 import { formatTime } from '../lib/date.js'
+import { isOnlineRoom } from '../lib/rooms.js'
 
 const eventsStore = useEventsStore()
 const connection = useConnectionStore()
@@ -17,9 +18,6 @@ const failed = ref(false)
 // started.
 const now = ref(new Date())
 let tick: ReturnType<typeof setInterval> | null = null
-
-// Online "rooms" are not somewhere you can go and sit.
-const isPhysical = (name: string) => !/en ligne|distanciel|\bCEL\b/i.test(name)
 
 async function load() {
     try {
@@ -67,7 +65,7 @@ const free = computed<FreeRoom[]>(() => {
     const result: FreeRoom[] = []
 
     for (const room of rooms.value) {
-        if (!isPhysical(room.name)) continue
+        if (isOnlineRoom(room.name)) continue
         const booked = events.value.filter((e) => e.rooms.some((r) => r.id === room.id))
         if (booked.some((e) => e.start <= t && e.end > t)) continue
 
