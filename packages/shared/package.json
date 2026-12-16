@@ -10,7 +10,8 @@
         "./legal": "./src/legal.ts",
         "./color": "./src/color/index.ts",
         "./hidden-courses": "./src/hidden-courses.ts",
-        "./reminders": "./src/reminders.ts"
+        "./reminders": "./src/reminders.ts",
+        "./room-path": "./src/room-path.ts"
     },
     "scripts": {
         "typecheck": "tsc --noEmit",
