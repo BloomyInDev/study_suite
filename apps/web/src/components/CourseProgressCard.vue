@@ -6,6 +6,7 @@ import { useConnectionStore } from '../stores/connection.js'
 import { useEventsStore } from '../stores/events.js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
+import CourseSessionsDialog from './CourseSessionsDialog.vue'
 
 /** How many sessions of each course of the semester are behind the student. */
 const eventsStore = useEventsStore()
@@ -44,6 +45,15 @@ watch(
 )
 
 const courses = computed(() => courseProgress(events.value, new Date(), hiddenCourses.titles))
+
+// The course whose upcoming sessions are listed, kept while the dialog closes
+// so its title does not vanish mid-transition.
+const openedTitle = ref<string | null>(null)
+const dialogOpen = ref(false)
+function openSessions(title: string) {
+    openedTitle.value = title
+    dialogOpen.value = true
+}
 </script>
 
 <template>
@@ -67,8 +77,14 @@ const courses = computed(() => courseProgress(events.value, new Date(), hiddenCo
                 <div
                     v-for="c in courses"
                     :key="c.title"
-                    class="mb-3"
+                    class="course mb-1"
                     :class="{ 'text-medium-emphasis': c.done >= c.total }"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="`Prochaines séances de ${c.title}`"
+                    @click="openSessions(c.title)"
+                    @keydown.enter.prevent="openSessions(c.title)"
+                    @keydown.space.prevent="openSessions(c.title)"
                 >
                     <div class="d-flex justify-space-between text-body-2 mb-1 ga-2">
                         <span class="text-truncate">{{ c.title }}</span>
@@ -92,6 +108,7 @@ const courses = computed(() => courseProgress(events.value, new Date(), hiddenCo
                 </div>
             </div>
         </v-card-text>
+        <CourseSessionsDialog v-model="dialogOpen" :title="openedTitle" :events="events" />
     </v-card>
 </template>
 
@@ -100,5 +117,20 @@ const courses = computed(() => courseProgress(events.value, new Date(), hiddenCo
     max-height: 360px;
     overflow-y: auto;
     padding-right: 4px;
+}
+
+/* The row is the button: padding inside so the hover tint frames it, the
+   margin it replaces keeping the list's rhythm. */
+.course {
+    cursor: pointer;
+    padding: 4px 6px;
+    margin-left: -6px;
+    margin-right: -6px;
+    border-radius: 6px;
+}
+.course:hover,
+.course:focus-visible {
+    background: rgba(var(--v-theme-on-surface), 0.06);
+    outline: none;
 }
 </style>
