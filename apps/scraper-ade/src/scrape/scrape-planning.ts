@@ -1,4 +1,4 @@
-import { applyWeekEvents, createDb, insertAllChanges } from '@studysuite/db'
+import { applyWeekEvents, createDb, insertAllChanges, roomNamesInUse } from '@studysuite/db'
 import type { WeekDiff } from '@studysuite/db'
 import type { ParsedEvent } from '@studysuite/shared'
 import { addParisDays, parisDayKey, parisWeekStart } from '@studysuite/shared/time'
@@ -91,6 +91,8 @@ export async function scrapePlanning(
             `${parisDayKey(weeks[0]!.monday)} → ${parisDayKey(weeks.at(-1)!.monday)}`,
     )
 
+    const roomsInUse = await roomNamesInUse(db)
+
     const map = config.scrape.resourceMap ? loadResourceMap(config.scrape.resourceMap) : []
     const home = homeDepartment(session.resources, map)
     const batches = planBatches(session.resources, map, MAX_SELECTION)
@@ -124,7 +126,7 @@ export async function scrapePlanning(
                 )
             }
             // A resource with no course in the slice answers null, not [].
-            events.push(...toEvents(squares ?? [], columns))
+            events.push(...toEvents(squares ?? [], columns, roomsInUse))
         }
         results.push({ department: batch.department, events })
     }

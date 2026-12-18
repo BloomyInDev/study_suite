@@ -196,6 +196,32 @@ describe('toEvents', () => {
         })
     })
 
+    describe('a room with no path line, on an event with no teacher', () => {
+        const lines = [
+            'Présentation formation UIMM Sud',
+            'Cours en ligne (CEL) IUTMS',
+            'G1',
+            '11h00 - 12h00',
+        ]
+
+        it('reads as a group when nothing says it is a room', () => {
+            expect(one({ lines }).groups).toEqual([
+                { internalName: 'Cours en ligne (CEL) IUTMS' },
+                { internalName: 'G1' },
+            ])
+        })
+
+        it('reads as a room when the database already holds it as one', () => {
+            const [e] = toEvents(
+                [square({ lines })],
+                columns,
+                new Set(['Cours en ligne (CEL) IUTMS']),
+            )
+            expect(e!.rooms).toEqual([{ name: 'Cours en ligne (CEL) IUTMS' }])
+            expect(e!.groups).toEqual([{ internalName: 'G1' }])
+        })
+    })
+
     it('refuses an event with no hours line', () => {
         expect(() => toEvents([square({ lines: ['Titre', 'K018'] })], columns)).toThrow(
             /no hours line/,
