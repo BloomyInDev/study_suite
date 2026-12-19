@@ -58,8 +58,17 @@ interface Slot {
  *
  * One ADE event can give several: one per day it is drawn across, and one per
  * hours line when it changes room. They share the `adeId`.
+ *
+ * `roomsInUse` are names the database already holds as rooms. A room with no
+ * path line under it (`Cours en ligne (CEL) IUTMS`, which has no building)
+ * on an event with no teacher reads as a group otherwise, unless the same
+ * fetch happens to show it with a path line elsewhere.
  */
-export function toEvents(squares: readonly SquareEvent[], columns: readonly string[]): AdeEvent[] {
+export function toEvents(
+    squares: readonly SquareEvent[],
+    columns: readonly string[],
+    roomsInUse: ReadonlySet<string> = new Set(),
+): AdeEvent[] {
     // Some events are drawn several times over (`Tutorat` once per group
     // sub-column) under a single ADE id. The first drawing stands for all.
     const seen = new Set<number>()
@@ -69,6 +78,7 @@ export function toEvents(squares: readonly SquareEvent[], columns: readonly stri
         s.lines.map((l) => l.replace(/\u00a0/g, ' ').trim()).filter((l) => l.length > 0),
     )
     const knownRooms = roomsWithPath(lineSets.map((l) => l.slice(1).filter((x) => !HOURS.test(x))))
+    for (const room of roomsInUse) knownRooms.add(room)
 
     return unique.flatMap((s, k) => {
         const lines = lineSets[k]!
