@@ -749,18 +749,33 @@ server-rendered page stays inert.
 
 **API client** (`src/lib/api.ts`): typed Hono client via `hono/client` using `AppType` exported from `apps/api`.
 
-### The push service worker
+### The service worker
 
-`public/sw.js` handles `push` and `notificationclick`, and nothing else. It is
-**not** a caching worker and must not become one: nginx substitutes the real
-origin into a fresh copy of `dist` at every container start (see below), and a
-Workbox-style precache would keep serving the previous one. It registers no
-`fetch` handler at all, which is the cheapest way to guarantee that.
+`sw/sw.ts` is built by vite-plugin-pwa (`injectManifest`) into `/sw.js`, the URL
+every push subscription is registered under, so it must keep that name. It does
+two jobs: the offline planning, and course reminders (`push`,
+`notificationclick`, `pushsubscriptionchange`). `lib/service-worker.ts`
+registers it on every load and asks for an update each time.
 
-It lives in `public/`, so it is copied verbatim and never bundled. That makes it
-plain JS, unable to import from `src/`. eslint needs the `self` global declared
-for it explicitly (`eslint.config.js`), since typescript-eslint's blanket
-`no-undef` suppression only covers TS files.
+It caches, but nothing that nginx rewrites at boot or a deploy replaces under
+the same name. nginx substitutes the real origin into a fresh copy of `dist` at
+every container start (see below), so a cache-first page would serve the
+previous one:
+
+- **Pages** are network first (10 s), falling back to the copy from the last
+  visit, then to `/` as an app shell. Never precached.
+- **`/assets/`** is precached and served from the cache. The names carry a
+  content hash and a fresh page names the new ones. The precache is fetched
+  after nginx's substitution, so a `SITE_URL` changed by a restart alone stays
+  old in the cached chunks until the next build.
+- **The planning's api reads** (`events`, `groups`, `teachers`, a room's events,
+  `config`) are network first, kept 14 days, and marked `x-from-cache` so the
+  page can say it is showing a copy. Homework, the account and push stay
+  network only. Logging out drops that cache (`clearOfflineData`).
+
+A new build's worker takes over at once (`skipWaiting`, `clientsClaim`) and
+drops the previous precache. `tsc -p sw` typechecks it; it can import from
+`src/` (`lib/from-cache.ts`).
 
 `lib/push.ts` owns the browser side: registration, `pushManager.subscribe`, and
 keeping the api's row in step. Two things it has to get right. A real click has to
@@ -998,8 +1013,9 @@ Common types: `feat`, `fix`, `chore`, `refactor`, `docs`, `build`, `ci`, `test`.
   `pnpm exec prettier --write <the files you changed>` instead. Reverting the
   collateral afterwards is what loses generated content.
 - Cross-week move detection works because `insertAllChanges` sees all weeks' diffs at once. Adding per-week change insertion would regress this.
-- The push service worker must stay cache-free. See
-  [The push service worker](#the-push-service-worker). Adding Workbox precaching
-  would serve the pre-substitution `__SITE_URL__` build.
+- The service worker never serves a page or an unhashed file from the cache
+  while the network answers, and precaches `/assets/` alone. See
+  [The service worker](#the-service-worker): nginx rewrites `dist` at boot, so
+  a cache-first page would serve the previous deploy, or another origin.
 - Never read an event timestamp's day or hour with the `Date` getters. See
   [Time](#time-the-calendar-is-pariss).
