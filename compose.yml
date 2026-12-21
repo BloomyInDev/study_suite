@@ -18,6 +18,7 @@ services:
             interval: 5s
             timeout: 5s
             retries: 10
+        restart: unless-stopped
 
     migrate:
         image: ghcr.io/bloomyindev/study_suite/migrate:latest
@@ -64,6 +65,7 @@ services:
         networks:
             - backend
             - frontend
+        restart: unless-stopped
 
     web:
         image: ghcr.io/bloomyindev/study_suite/web:latest
@@ -85,6 +87,7 @@ services:
             - api
         networks:
             - frontend
+        restart: unless-stopped
 
     scraper:
         image: ghcr.io/bloomyindev/study_suite/scraper:latest
