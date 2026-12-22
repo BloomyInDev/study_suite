@@ -3,6 +3,7 @@ import {
     PLANNING_TZ,
     addParisDays,
     parisDayKey,
+    parisDayStart,
     parisParts,
     parisWeekStart,
 } from '@studysuite/shared/time'
@@ -70,6 +71,36 @@ export const formatTimeUntil = (
             timeZone: PLANNING_TZ,
         })
         .replace(',', ' à')
+}
+
+/** `aujourd'hui`, `demain`, `dans 6 jours`, counted in Paris days. */
+export const formatDaysUntil = (target: Date, from: Date = new Date()): string => {
+    // Rounded: a day across a DST change lasts 23 or 25 hours.
+    const days = Math.round(
+        (parisDayStart(target).getTime() - parisDayStart(from).getTime()) / 86_400_000,
+    )
+    if (days <= 0) return "aujourd'hui"
+    return days === 1 ? 'demain' : `dans ${days} jours`
+}
+
+/** `jeudi 3 décembre` */
+export const formatLongDay = (date: Date): string =>
+    date.toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: PLANNING_TZ,
+    })
+
+/** The parts of a date tile: `jeu`, `3`, `déc`. */
+export const dayTileParts = (date: Date): { weekday: string; day: string; month: string } => {
+    const part = (o: Intl.DateTimeFormatOptions) =>
+        date.toLocaleDateString('fr-FR', { ...o, timeZone: PLANNING_TZ }).replace('.', '')
+    return {
+        weekday: part({ weekday: 'short' }),
+        day: part({ day: 'numeric' }),
+        month: part({ month: 'short' }),
+    }
 }
 
 export const formatDueRelative = (iso: string, from: Date = new Date()): string => {
