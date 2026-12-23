@@ -17,6 +17,11 @@ async function checkApproval() {
         refreshing.value = false
     }
 }
+
+function logout() {
+    auth.logout()
+    router.push('/login')
+}
 </script>
 
 <template>
@@ -57,7 +62,7 @@ async function checkApproval() {
                         variant="text"
                         color="error"
                         :prepend-icon="mdiLogout"
-                        @click="auth.logout(); $router.push('/login');"
+                        @click="logout"
                     >
                         Se déconnecter
                     </v-btn>
