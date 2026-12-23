@@ -9,6 +9,7 @@ import {
 import { groupLabel } from '../lib/group-label.js'
 import type { Assignment } from '../lib/types.js'
 import { formatDueRelative } from '../lib/date.js'
+import { PLANNING_TZ } from '@studysuite/shared/time'
 
 defineProps<{
     assignment: Assignment
@@ -28,7 +29,11 @@ function dueColor(iso: string) {
 }
 
 function formatAbsolute(iso: string) {
-    return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+    return new Date(iso).toLocaleString('fr-FR', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+        timeZone: PLANNING_TZ,
+    })
 }
 </script>
 

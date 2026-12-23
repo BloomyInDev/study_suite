@@ -8,7 +8,17 @@ import { useGroupsStore } from '../stores/groups.js'
 import { useNotificationsStore } from '../stores/notifications.js'
 import { useEventsStore } from '../stores/events.js'
 import type { Assignment, Event } from '../lib/types.js'
-import { addParisDays, formatShortDay, formatTime, parisDayStart } from '../lib/date.js'
+import {
+    addParisDays,
+    formatShortDay,
+    formatTime,
+    parisDate,
+    parisDayStart,
+    parisParts,
+    parseInstant,
+    toDatetimeLocal,
+} from '../lib/date.js'
+import { PLANNING_TZ } from '@studysuite/shared/time'
 import { fetchCourseTitles } from '../lib/course-titles.js'
 
 const props = defineProps<{
@@ -89,9 +99,8 @@ watch(
         } else {
             dueMode.value = 'date'
             const defaultGroup = groups.selectedGroups[0]?.id ?? groups.allGroups[0]?.id ?? ''
-            const tomorrow = new Date()
-            tomorrow.setDate(tomorrow.getDate() + 1)
-            tomorrow.setHours(23, 59, 0, 0)
+            const { year, month, day } = parisParts(new Date())
+            const tomorrow = parisDate(year, month, day + 1, 23, 59)
             form.value = {
                 title: '',
                 subject: '',
@@ -265,17 +274,14 @@ watch(dueMode, (mode) => {
     if (mode === 'date') form.value.eventId = null
 })
 
-function toDatetimeLocal(d: Date) {
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
 /** The chosen course's start, as a real instant, for the picker's hint. */
 function formatDueAbsolute(datetimeLocal: string) {
-    if (!datetimeLocal) return ''
-    return new Date(datetimeLocal).toLocaleString('fr-FR', {
+    const due = parseInstant(datetimeLocal)
+    if (!due) return ''
+    return due.toLocaleString('fr-FR', {
         dateStyle: 'full',
         timeStyle: 'short',
+        timeZone: PLANNING_TZ,
     })
 }
 
@@ -284,11 +290,13 @@ async function save() {
     if (dueMode.value === 'event' && !form.value.eventId) return
     saving.value = true
     try {
+        const due = parseInstant(form.value.dueDate)
+        if (!due) throw new Error('invalid due date')
         const payload = {
             title: form.value.title.trim(),
             subject: form.value.subject.trim() || undefined,
             description: form.value.description || undefined,
-            dueDate: new Date(form.value.dueDate).toISOString(),
+            dueDate: due.toISOString(),
             studentGroupId: form.value.studentGroupId,
             // `null` clears the link on an edit; the create schema takes no
             // null, so a new assignment simply omits it.
