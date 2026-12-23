@@ -17,7 +17,10 @@ const MappingBodySchema = z
         z.object({
             discordRoleId: z.string().min(1).openapi({ example: '812340987654321098' }),
             userRole: z.literal('student'),
-            studentGroupId: z.string().uuid().openapi({ example: '4d8b6a2c-7e1f-4a3b-9c5d-8e0f2a4b6c8d' }),
+            studentGroupId: z
+                .string()
+                .uuid()
+                .openapi({ example: '4d8b6a2c-7e1f-4a3b-9c5d-8e0f2a4b6c8d' }),
         }),
         z.object({
             discordRoleId: z.string().min(1).openapi({ example: '812340987654321098' }),
@@ -48,11 +51,19 @@ const MappingSchema = z
     })
     .openapi('GuildRoleMapping')
 
-const GuildWithMappingsSchema = GuildSchema.extend({ mappings: z.array(MappingSchema) }).openapi('GuildWithMappings')
+const GuildWithMappingsSchema = GuildSchema.extend({ mappings: z.array(MappingSchema) }).openapi(
+    'GuildWithMappings',
+)
 
 const IdMappingIdParamSchema = z.object({
-    id: z.string().uuid().openapi({ param: { name: 'id', in: 'path' } }),
-    mappingId: z.string().uuid().openapi({ param: { name: 'mappingId', in: 'path' } }),
+    id: z
+        .string()
+        .uuid()
+        .openapi({ param: { name: 'id', in: 'path' } }),
+    mappingId: z
+        .string()
+        .uuid()
+        .openapi({ param: { name: 'mappingId', in: 'path' } }),
 })
 
 const app = new OpenAPIHono<AuthEnv>()
@@ -67,7 +78,10 @@ app.openapi(
         tags: ['Admin'],
         security: [{ Bearer: [] }],
         responses: {
-            200: dataResponse(z.array(GuildWithMappingsSchema), 'All Discord guilds with role mappings'),
+            200: dataResponse(
+                z.array(GuildWithMappingsSchema),
+                'All Discord guilds with role mappings',
+            ),
             401: errorResponse('Unauthorized'),
         },
     }),
@@ -103,7 +117,10 @@ app.openapi(
         tags: ['Admin'],
         security: [{ Bearer: [] }],
         request: {
-            body: { content: { 'application/json': { schema: createGuildSchema } }, required: true },
+            body: {
+                content: { 'application/json': { schema: createGuildSchema } },
+                required: true,
+            },
         },
         responses: {
             201: dataResponse(GuildWithMappingsSchema, 'Created guild'),
@@ -152,7 +169,10 @@ app.openapi(
         security: [{ Bearer: [] }],
         request: {
             params: IdParamSchema,
-            body: { content: { 'application/json': { schema: MappingBodySchema } }, required: true },
+            body: {
+                content: { 'application/json': { schema: MappingBodySchema } },
+                required: true,
+            },
         },
         responses: {
             201: dataResponse(MappingSchema, 'Created mapping'),

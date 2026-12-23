@@ -36,9 +36,9 @@ app.openapi(
         responses: {
             200: dataResponse(
                 z.object({
-                        providers: z.array(ProviderSchema),
-                        push: PushConfigSchema,
-                    }),
+                    providers: z.array(ProviderSchema),
+                    push: PushConfigSchema,
+                }),
                 'Public configuration',
             ),
         },

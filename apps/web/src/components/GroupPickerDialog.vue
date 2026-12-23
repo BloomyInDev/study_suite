@@ -83,7 +83,10 @@ const displayNodes = computed(() => {
     const q = search.value.trim().toLowerCase()
     if (!q) return treeNodes.value
     return groups.visibleGroups
-        .filter((g) => groupLabel(g).toLowerCase().includes(q) || g.internalName.toLowerCase().includes(q))
+        .filter(
+            (g) =>
+                groupLabel(g).toLowerCase().includes(q) || g.internalName.toLowerCase().includes(q),
+        )
         .map((g) => ({ group: g, depth: 0, isLeaf: !g.children?.length }))
 })
 
@@ -142,9 +145,7 @@ const confirm = () => {
                         <template v-if="!node.isLeaf && !search" #append>
                             <v-btn
                                 :icon="
-                                    collapsed.has(node.group.id)
-                                        ? mdiChevronRight
-                                        : mdiChevronDown
+                                    collapsed.has(node.group.id) ? mdiChevronRight : mdiChevronDown
                                 "
                                 variant="text"
                                 size="x-small"

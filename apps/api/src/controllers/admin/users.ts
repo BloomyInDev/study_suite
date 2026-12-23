@@ -13,7 +13,10 @@ import {
 
 const patchSchema = z
     .object({
-        status: z.enum(['approved', 'rejected', 'pending']).optional().openapi({ example: 'approved' }),
+        status: z
+            .enum(['approved', 'rejected', 'pending'])
+            .optional()
+            .openapi({ example: 'approved' }),
         isAdmin: z.boolean().optional().openapi({ example: false }),
         role: z.enum(['student', 'teacher']).nullable().optional().openapi({ example: 'student' }),
         studentGroupId: z
