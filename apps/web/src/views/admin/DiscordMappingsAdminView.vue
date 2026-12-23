@@ -329,7 +329,7 @@ onMounted(fetchGuilds)
                     <div v-for="dGuild in myDiscordGuilds" :key="dGuild.id" class="mb-4">
                         <div class="d-flex align-center ga-2 mb-2">
                             <v-avatar size="28" :image="guildIconUrl(dGuild) ?? undefined">
-                                <v-icon v-if="!guildIconUrl(dGuild)" size="16">mdi-discord</v-icon>
+                                <v-icon v-if="!guildIconUrl(dGuild)" size="16">fa:fab fa-discord</v-icon>
                             </v-avatar>
                             <span class="font-weight-medium">{{ dGuild.name }}</span>
                             <v-chip
