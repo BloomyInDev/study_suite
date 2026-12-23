@@ -83,8 +83,9 @@ formatting. Its tests, and the api's, must pass under any `TZ`.
 - `dateFormat=unix-instant` and `unix-ms-instant` are deprecated aliases of
   `unix` and `unix-ms`, kept for clients that already send them.
 - eslint bans the `Date` getters, `Date.UTC` and `new Date(y, m, d)` in `.ts`
-  files outside `shared/time`. `.vue` files are not linted, so the views rely
-  on review.
+  and `.vue` files, templates included, outside `shared/time` and tests. It does
+  not see `new Date('2026-09-07T08:00')`, which reads the browser's timezone (use
+  `parseInstant`), nor a `toLocaleString` without `timeZone`.
 - **An image built before migration `0017` must never run against a migrated
   database.** Until then timestamps were Paris wall-clock labelled UTC; such a
   scraper would reconcile every course as moved by an hour or two and fill
