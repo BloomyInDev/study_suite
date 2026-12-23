@@ -3,6 +3,7 @@ import { groupLabel } from '../lib/group-label.js'
 import { API_URL } from '../lib/api-url'
 import { authFetch } from '../lib/auth-fetch.js'
 import { computed, ref, watch } from 'vue'
+import { mdiCalendarClock, mdiClose, mdiDelete, mdiSchool, mdiSkipNext } from '@mdi/js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useNotificationsStore } from '../stores/notifications.js'
 import { useEventsStore } from '../stores/events.js'
@@ -339,7 +340,7 @@ async function deleteAssignment() {
             <v-card-title class="pt-4 px-4 d-flex align-center">
                 {{ dialogTitle }}
                 <v-spacer />
-                <v-btn icon="mdi-close" variant="text" size="small" @click="show = false" />
+                <v-btn :icon="mdiClose" variant="text" size="small" @click="show = false" />
             </v-card-title>
 
             <v-card-text class="pa-4">
@@ -386,10 +387,10 @@ async function deleteAssignment() {
                             variant="outlined"
                             divided
                         >
-                            <v-btn value="date" size="small" prepend-icon="mdi-calendar-clock">
+                            <v-btn value="date" size="small" :prepend-icon="mdiCalendarClock">
                                 Date
                             </v-btn>
-                            <v-btn value="event" size="small" prepend-icon="mdi-school">
+                            <v-btn value="event" size="small" :prepend-icon="mdiSchool">
                                 Cours
                             </v-btn>
                         </v-btn-toggle>
@@ -431,7 +432,7 @@ async function deleteAssignment() {
                         <v-chip
                             variant="outlined"
                             size="small"
-                            prepend-icon="mdi-skip-next"
+                            :prepend-icon="mdiSkipNext"
                             @click="onCourseSelected(nextSession.id)"
                         >
                             Pour la séance suivante · {{ formatShortDay(nextSession.start) }}
@@ -461,7 +462,7 @@ async function deleteAssignment() {
                         color="error"
                         variant="text"
                         size="small"
-                        prepend-icon="mdi-delete"
+                        :prepend-icon="mdiDelete"
                         @click="confirmDelete = true"
                     >
                         Supprimer

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { parseInstant, toParisOffsetIso } from '@studysuite/shared/time'
+import { mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
 import { API_URL } from '../../lib/api-url'
 import { authFetch } from '../../lib/auth-fetch.js'
 import { formatShortDay, formatTime } from '../../lib/date.js'
@@ -161,7 +162,7 @@ onMounted(() => {
         <div class="d-flex align-center mb-1">
             <div class="text-h6">Événements</div>
             <v-spacer />
-            <v-btn color="primary" variant="flat" prepend-icon="mdi-plus" @click="openCreate">
+            <v-btn color="primary" variant="flat" :prepend-icon="mdiPlus" @click="openCreate">
                 Ajouter
             </v-btn>
         </div>
@@ -202,13 +203,13 @@ onMounted(() => {
                     <td>{{ ev.rooms.map((r) => r.name).join(', ') || '—' }}</td>
                     <td class="text-right text-no-wrap">
                         <v-btn
-                            icon="mdi-pencil"
+                            :icon="mdiPencil"
                             size="x-small"
                             variant="text"
                             @click="openEdit(ev)"
                         />
                         <v-btn
-                            icon="mdi-delete"
+                            :icon="mdiDelete"
                             size="x-small"
                             variant="text"
                             color="error"

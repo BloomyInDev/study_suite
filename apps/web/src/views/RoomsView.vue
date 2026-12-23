@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { mdiMagnify } from '@mdi/js'
 import { backend } from '../lib/api.js'
 import type { Room, RoomWithDetails, Event } from '../lib/types.js'
 import { enhanceEvent } from '../lib/types.js'
@@ -82,7 +83,7 @@ async function openRoom(room: Room) {
             <v-col cols="12" md="6" class="d-flex ga-2 align-center flex-wrap">
                 <v-text-field
                     v-model="search"
-                    prepend-inner-icon="mdi-magnify"
+                    :prepend-inner-icon="mdiMagnify"
                     label="Rechercher une salle"
                     variant="outlined"
                     density="compact"

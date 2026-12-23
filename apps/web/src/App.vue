@@ -2,6 +2,22 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useDisplay, useTheme } from 'vuetify'
 import { useRoute, useRouter } from 'vue-router'
+import {
+    mdiAccount,
+    mdiAccountClock,
+    mdiAccountGroup,
+    mdiAccountTie,
+    mdiBookEdit,
+    mdiCalendar,
+    mdiDoor,
+    mdiHome,
+    mdiLogin,
+    mdiLogout,
+    mdiShieldAlert,
+    mdiShieldOutline,
+    mdiWeatherNight,
+    mdiWeatherSunny,
+} from '@mdi/js'
 import { useGroupsStore } from './stores/groups.js'
 import { useNotificationsStore } from './stores/notifications.js'
 import { useAuthStore } from './stores/auth.js'
@@ -143,13 +159,13 @@ const shortHash = commitHash?.slice(0, 7) ?? 'unknown'
 // Every page stays listed: the router sends a visitor to /login when a page
 // needs an account, which explains the app better than hiding it would.
 const navItems = [
-    { title: 'Accueil', icon: 'mdi-home', to: '/' },
-    { title: 'Planning', icon: 'mdi-calendar', to: '/planning' },
-    { title: 'Groupes', icon: 'mdi-account-group', to: '/groups' },
-    { title: 'Devoirs', icon: 'mdi-book-edit', to: '/homework' },
-    { title: 'Enseignants', icon: 'mdi-account-tie', to: '/teachers' },
-    { title: 'Salles', icon: 'mdi-door', to: '/rooms' },
-    { title: 'Profil', icon: 'mdi-account', to: '/profile' },
+    { title: 'Accueil', icon: mdiHome, to: '/' },
+    { title: 'Planning', icon: mdiCalendar, to: '/planning' },
+    { title: 'Groupes', icon: mdiAccountGroup, to: '/groups' },
+    { title: 'Devoirs', icon: mdiBookEdit, to: '/homework' },
+    { title: 'Enseignants', icon: mdiAccountTie, to: '/teachers' },
+    { title: 'Salles', icon: mdiDoor, to: '/rooms' },
+    { title: 'Profil', icon: mdiAccount, to: '/profile' },
 ]
 </script>
 
@@ -184,21 +200,21 @@ const navItems = [
                 <v-list nav density="compact">
                     <v-list-item
                         v-if="auth.isAdmin"
-                        :prepend-icon="adminMode.active ? 'mdi-shield-alert' : 'mdi-shield-outline'"
+                        :prepend-icon="adminMode.active ? mdiShieldAlert : mdiShieldOutline"
                         :title="adminMode.active ? 'Quitter le mode admin' : 'Mode admin'"
                         :base-color="adminMode.active ? 'error' : undefined"
                         @click="adminMode.toggle()"
                     />
                     <v-list-item
                         v-if="auth.isAuthenticated"
-                        prepend-icon="mdi-logout"
+                        :prepend-icon="mdiLogout"
                         title="Se déconnecter"
                         :subtitle="auth.user?.displayName"
                         @click="logoutFromDrawer"
                     />
                     <v-list-item
                         v-else
-                        prepend-icon="mdi-login"
+                        :prepend-icon="mdiLogin"
                         title="Se connecter"
                         to="/login"
                         @click="drawerOpen = false"
@@ -245,23 +261,21 @@ const navItems = [
                 </template>
                 <v-divider vertical class="mx-2" />
                 <v-btn v-if="auth.isAdmin" icon @click="adminMode.toggle()">
-                    <v-icon>{{
-                        adminMode.active ? 'mdi-shield-alert' : 'mdi-shield-outline'
-                    }}</v-icon>
+                    <v-icon>{{ adminMode.active ? mdiShieldAlert : mdiShieldOutline }}</v-icon>
                     <v-tooltip activator="parent" location="bottom">{{
                         adminMode.active ? 'Quitter le mode admin' : 'Mode admin'
                     }}</v-tooltip>
                 </v-btn>
                 <v-btn v-if="auth.isAuthenticated" icon @click="logout">
-                    <v-icon>mdi-logout</v-icon>
+                    <v-icon>{{ mdiLogout }}</v-icon>
                     <v-tooltip activator="parent" location="bottom">Se déconnecter</v-tooltip>
                 </v-btn>
                 <v-btn v-else icon to="/login">
-                    <v-icon>mdi-login</v-icon>
+                    <v-icon>{{ mdiLogin }}</v-icon>
                     <v-tooltip activator="parent" location="bottom">Se connecter</v-tooltip>
                 </v-btn>
                 <v-btn icon @click="toggleTheme">
-                    <v-icon>{{ isDark ? 'mdi-weather-sunny' : 'mdi-weather-night' }}</v-icon>
+                    <v-icon>{{ isDark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
                     <v-tooltip activator="parent" location="bottom">{{
                         isDark ? 'Mode clair' : 'Mode sombre'
                     }}</v-tooltip>
@@ -269,10 +283,7 @@ const navItems = [
             </template>
 
             <template v-else #append>
-                <v-btn
-                    :icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
-                    @click="toggleTheme"
-                />
+                <v-btn :icon="isDark ? mdiWeatherSunny : mdiWeatherNight" @click="toggleTheme" />
             </template>
         </v-app-bar>
 
@@ -310,7 +321,7 @@ const navItems = [
 
         <TermsBanner />
         <v-dialog v-model="expiredDialog" max-width="400">
-            <v-card title="Session expirée" prepend-icon="mdi-account-clock">
+            <v-card title="Session expirée" :prepend-icon="mdiAccountClock">
                 <v-card-text>
                     Votre connexion a expiré. Reconnectez-vous pour retrouver vos devoirs et votre
                     profil.

@@ -1,11 +1,17 @@
+import {
+    mdiCalendarArrowRight,
+    mdiMinusCircleOutline,
+    mdiPencilOutline,
+    mdiPlusCircleOutline,
+} from '@mdi/js'
 import { formatFullDate, formatTime } from './date.js'
 import type { ChangeRelations, ChangeType, EventChange } from './types.js'
 
 export const CHANGE_TYPES: Record<ChangeType, { label: string; color: string; icon: string }> = {
-    added: { label: 'Ajouté', color: 'success', icon: 'mdi-plus-circle-outline' },
-    removed: { label: 'Supprimé', color: 'error', icon: 'mdi-minus-circle-outline' },
-    moved: { label: 'Déplacé', color: 'warning', icon: 'mdi-calendar-arrow-right' },
-    updated: { label: 'Modifié', color: 'info', icon: 'mdi-pencil-outline' },
+    added: { label: 'Ajouté', color: 'success', icon: mdiPlusCircleOutline },
+    removed: { label: 'Supprimé', color: 'error', icon: mdiMinusCircleOutline },
+    moved: { label: 'Déplacé', color: 'warning', icon: mdiCalendarArrowRight },
+    updated: { label: 'Modifié', color: 'info', icon: mdiPencilOutline },
 }
 
 export const changeTypeItems = (Object.keys(CHANGE_TYPES) as ChangeType[]).map((value) => ({

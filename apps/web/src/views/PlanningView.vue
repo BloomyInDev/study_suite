@@ -18,6 +18,18 @@ import { skipSunday } from '../lib/date.js'
 import { LINKED_EVENT } from '../lib/linked-event.js'
 import { isPhone, type CalendarViewMode } from '../lib/calendar-view.js'
 import { parisDayFromKey } from '@studysuite/shared/time'
+import {
+    mdiAccountGroup,
+    mdiAccountSwitch,
+    mdiAccountTie,
+    mdiDotsVertical,
+    mdiEyeOff,
+    mdiHistory,
+    mdiLinkVariant,
+    mdiPhoneRotateLandscape,
+    mdiViewDayOutline,
+    mdiViewWeekOutline,
+} from '@mdi/js'
 
 const { mobile, width, height } = useDisplay()
 // Below this the toolbar's buttons and the day arrows no longer share a row
@@ -30,10 +42,10 @@ const VIEW_MODES: { value: CalendarViewMode; title: string; subtitle?: string; i
         value: 'auto',
         title: 'Automatique',
         subtitle: 'Jour en Portrait, semaine en Paysage',
-        icon: 'mdi-phone-rotate-landscape',
+        icon: mdiPhoneRotateLandscape,
     },
-    { value: 'day', title: 'Jour', icon: 'mdi-view-day-outline' },
-    { value: 'week', title: 'Semaine', icon: 'mdi-view-week-outline' },
+    { value: 'day', title: 'Jour', icon: mdiViewDayOutline },
+    { value: 'week', title: 'Semaine', icon: mdiViewWeekOutline },
 ]
 // Carried onto the changes page so `?group=` survives the jump.
 const route = useRoute()
@@ -178,7 +190,7 @@ async function copyLink() {
             variant="tonal"
             density="compact"
             class="mb-4"
-            icon="mdi-account-tie"
+            :icon="mdiAccountTie"
         >
             <div class="d-flex align-center ga-2 flex-wrap">
                 <span>
@@ -209,7 +221,7 @@ async function copyLink() {
             variant="tonal"
             density="compact"
             class="mb-4"
-            icon="mdi-account-switch"
+            :icon="mdiAccountSwitch"
         >
             <div class="d-flex align-center ga-2 flex-wrap">
                 <span>
@@ -238,7 +250,7 @@ async function copyLink() {
             variant="tonal"
             density="compact"
             class="mb-4"
-            icon="mdi-account-group"
+            :icon="mdiAccountGroup"
         >
             <div class="d-flex align-center ga-2 flex-wrap">
                 <span>Choisis tes groupes pour voir ton emploi du temps.</span>
@@ -290,7 +302,7 @@ async function copyLink() {
                     <v-chip
                         v-if="hiddenCount > 0"
                         to="/profile"
-                        prepend-icon="mdi-eye-off"
+                        :prepend-icon="mdiEyeOff"
                         variant="tonal"
                         :size="mobile ? 'small' : undefined"
                     >
@@ -302,7 +314,7 @@ async function copyLink() {
                                 v-bind="props"
                                 variant="tonal"
                                 :to="changesLink"
-                                icon="mdi-history"
+                                :icon="mdiHistory"
                                 :size="mobile ? 'small' : undefined"
                             />
                         </template>
@@ -312,7 +324,7 @@ async function copyLink() {
                             <v-btn
                                 v-bind="props"
                                 variant="tonal"
-                                icon="mdi-link-variant"
+                                :icon="mdiLinkVariant"
                                 :size="mobile ? 'small' : undefined"
                                 :disabled="!sharePath"
                                 @click="copyLink"
@@ -325,7 +337,7 @@ async function copyLink() {
                         <v-btn
                             v-bind="props"
                             variant="tonal"
-                            icon="mdi-dots-vertical"
+                            :icon="mdiDotsVertical"
                             aria-label="Plus d'actions"
                             :size="mobile ? 'small' : undefined"
                         />
@@ -346,11 +358,11 @@ async function copyLink() {
                         <v-list-item
                             v-if="!teacherId"
                             :to="changesLink"
-                            prepend-icon="mdi-history"
+                            :prepend-icon="mdiHistory"
                             title="Changements récents"
                         />
                         <v-list-item
-                            prepend-icon="mdi-link-variant"
+                            :prepend-icon="mdiLinkVariant"
                             title="Copier le lien"
                             :disabled="!sharePath"
                             @click="copyLink"
@@ -358,7 +370,7 @@ async function copyLink() {
                         <v-list-item
                             v-if="hiddenCount > 0"
                             to="/profile"
-                            prepend-icon="mdi-eye-off"
+                            :prepend-icon="mdiEyeOff"
                             :title="`${hiddenCount} cours masqué${hiddenCount > 1 ? 's' : ''}`"
                         />
                     </v-list>

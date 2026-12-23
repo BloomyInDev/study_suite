@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { mdiAccountGroup } from '@mdi/js'
 import { groupLabel } from '../lib/group-label.js'
 import {
     isSnoozed,
@@ -92,7 +93,7 @@ function later() {
                     v-model="picked"
                     :items="choices"
                     label="Votre groupe"
-                    prepend-inner-icon="mdi-account-group"
+                    :prepend-inner-icon="mdiAccountGroup"
                     variant="outlined"
                     density="comfortable"
                     hide-details

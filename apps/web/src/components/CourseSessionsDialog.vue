@@ -2,6 +2,14 @@
 import { computed } from 'vue'
 import { useDisplay } from 'vuetify'
 import { VBottomSheet, VDialog } from 'vuetify/components'
+import {
+    mdiAccountOutline,
+    mdiClockOutline,
+    mdiClose,
+    mdiMapMarkerOutline,
+    mdiTimerOutline,
+    mdiVideoOutline,
+} from '@mdi/js'
 import { formatDuration, upcomingSessions, type CourseProgress } from '../lib/course-progress.js'
 import { dayTileParts, formatDaysUntil, formatLongDay, formatTime } from '../lib/date.js'
 import { isOnlineRoom } from '../lib/rooms.js'
@@ -65,7 +73,7 @@ const capitalised = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
                     <span class="score">{{ course.done }}</span>
                     <span class="text-medium-emphasis">/ {{ course.total }}</span>
                     <v-btn
-                        icon="mdi-close"
+                        :icon="mdiClose"
                         variant="text"
                         size="small"
                         class="ml-1"
@@ -98,21 +106,21 @@ const capitalised = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
                     </div>
                     <div class="meta text-body-2 text-medium-emphasis">
                         <span>
-                            <v-icon size="16">mdi-clock-outline</v-icon>
+                            <v-icon size="16">{{ mdiClockOutline }}</v-icon>
                             {{ formatTime(next.start) }} - {{ formatTime(next.end) }}
                         </span>
                         <span>
-                            <v-icon size="16">mdi-timer-outline</v-icon>
+                            <v-icon size="16">{{ mdiTimerOutline }}</v-icon>
                             {{ formatDuration(next.start, next.end) }}
                         </span>
                         <span>
                             <v-icon size="16">
-                                {{ online(next) ? 'mdi-video-outline' : 'mdi-map-marker-outline' }}
+                                {{ online(next) ? mdiVideoOutline : mdiMapMarkerOutline }}
                             </v-icon>
                             {{ roomLabel(next) }}
                         </span>
                         <span v-if="next.teachers.length > 0">
-                            <v-icon size="16">mdi-account-outline</v-icon>
+                            <v-icon size="16">{{ mdiAccountOutline }}</v-icon>
                             {{
                                 next.teachers.map((t) => `${t.firstName} ${t.lastName}`).join(', ')
                             }}
@@ -136,7 +144,7 @@ const capitalised = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
                             </div>
                             <div class="text-caption text-medium-emphasis">
                                 <v-icon size="14">
-                                    {{ online(e) ? 'mdi-video-outline' : 'mdi-map-marker-outline' }}
+                                    {{ online(e) ? mdiVideoOutline : mdiMapMarkerOutline }}
                                 </v-icon>
                                 {{ roomLabel(e) }}
                             </div>

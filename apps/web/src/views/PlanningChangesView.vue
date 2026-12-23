@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { mdiArrowLeft, mdiArrowRight, mdiCheckCircleOutline } from '@mdi/js'
 import { useEventsStore } from '../stores/events.js'
 import { useGroupOverride } from '../lib/group-override.js'
 import {
@@ -48,7 +49,7 @@ const batches = computed(() =>
     <v-container fluid class="pa-4">
         <v-row align="center" class="mb-2">
             <v-col cols="12" md="auto" class="d-flex align-center ga-2">
-                <v-btn variant="text" to="/planning" icon="mdi-arrow-left" size="small" />
+                <v-btn variant="text" to="/planning" :icon="mdiArrowLeft" size="small" />
                 <div>
                     <div class="text-h6">Changements</div>
                     <div class="text-caption text-medium-emphasis">
@@ -98,7 +99,7 @@ const batches = computed(() =>
                 type="success"
                 variant="tonal"
                 density="compact"
-                icon="mdi-check-circle-outline"
+                :icon="mdiCheckCircleOutline"
                 class="mt-4"
             >
                 Aucun changement détecté sur cette période.
@@ -139,7 +140,7 @@ const batches = computed(() =>
                                 {{ formatSlot(change.start, change.end) }}
                             </span>
                             <template v-if="change.newStart && change.newEnd">
-                                <v-icon icon="mdi-arrow-right" size="x-small" class="mx-1" />
+                                <v-icon :icon="mdiArrowRight" size="x-small" class="mx-1" />
                                 <strong>{{ formatSlot(change.newStart, change.newEnd) }}</strong>
                             </template>
                         </div>
@@ -151,7 +152,7 @@ const batches = computed(() =>
                         >
                             {{ row.label }} :
                             <span class="text-decoration-line-through">{{ row.before }}</span>
-                            <v-icon icon="mdi-arrow-right" size="x-small" class="mx-1" />
+                            <v-icon :icon="mdiArrowRight" size="x-small" class="mx-1" />
                             <strong>{{ row.after }}</strong>
                         </div>
                     </v-card-text>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { mdiAccountCancelOutline, mdiClockOutline, mdiLogout, mdiRefresh } from '@mdi/js'
 import { useAuthStore } from '../stores/auth.js'
 
 const auth = useAuthStore()
@@ -23,9 +24,9 @@ async function checkApproval() {
         <v-card max-width="480" width="100%" elevation="4">
             <v-card-text class="text-center pa-8">
                 <v-icon v-if="auth.isRejected" size="64" color="error" class="mb-4"
-                    >mdi-account-cancel-outline</v-icon
+                    >{{ mdiAccountCancelOutline }}</v-icon
                 >
-                <v-icon v-else size="64" color="warning" class="mb-4">mdi-clock-outline</v-icon>
+                <v-icon v-else size="64" color="warning" class="mb-4">{{ mdiClockOutline }}</v-icon>
                 <div class="text-h6 font-weight-bold mb-2">
                     {{ auth.isRejected ? 'Accès refusé' : 'Compte en attente' }}
                 </div>
@@ -46,7 +47,7 @@ async function checkApproval() {
                 <div class="d-flex flex-column gap-2">
                     <v-btn
                         color="primary"
-                        prepend-icon="mdi-refresh"
+                        :prepend-icon="mdiRefresh"
                         :loading="refreshing"
                         @click="checkApproval"
                     >
@@ -55,7 +56,7 @@ async function checkApproval() {
                     <v-btn
                         variant="text"
                         color="error"
-                        prepend-icon="mdi-logout"
+                        :prepend-icon="mdiLogout"
                         @click="auth.logout(); $router.push('/login');"
                     >
                         Se déconnecter

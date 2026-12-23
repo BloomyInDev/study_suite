@@ -1,3 +1,14 @@
+import {
+    mdiAccountCog,
+    mdiAccountMultiple,
+    mdiCalendarEdit,
+    mdiCalendarStar,
+    mdiHistory,
+    mdiSchool,
+    mdiSitemap,
+} from '@mdi/js'
+import { siDiscord } from 'simple-icons'
+
 /**
  * The admin pages, as the two menus the app bar shows in admin mode. Grouped by
  * what they touch: who someone is and which class they get, or the timetable
@@ -13,24 +24,24 @@ export function adminMenus(iutLabel: string): AdminMenu[] {
     return [
         {
             title: 'Comptes',
-            icon: 'mdi-account-cog',
+            icon: mdiAccountCog,
             items: [
-                { title: 'Utilisateurs', icon: 'mdi-account-multiple', to: '/admin/users' },
+                { title: 'Utilisateurs', icon: mdiAccountMultiple, to: '/admin/users' },
                 {
                     title: 'Liaisons Discord',
-                    icon: 'fa:fab fa-discord',
+                    icon: siDiscord.path,
                     to: '/admin/discord-mappings',
                 },
-                { title: `Liaisons ${iutLabel}`, icon: 'mdi-school', to: '/admin/iut-mappings' },
+                { title: `Liaisons ${iutLabel}`, icon: mdiSchool, to: '/admin/iut-mappings' },
             ],
         },
         {
             title: 'Planning',
-            icon: 'mdi-calendar-edit',
+            icon: mdiCalendarEdit,
             items: [
-                { title: 'Groupes', icon: 'mdi-sitemap', to: '/admin/groups' },
-                { title: 'Événements', icon: 'mdi-calendar-star', to: '/admin/events' },
-                { title: 'Changements', icon: 'mdi-history', to: '/admin/changes' },
+                { title: 'Groupes', icon: mdiSitemap, to: '/admin/groups' },
+                { title: 'Événements', icon: mdiCalendarStar, to: '/admin/events' },
+                { title: 'Changements', icon: mdiHistory, to: '/admin/changes' },
             ],
         },
     ]

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useDisplay } from 'vuetify'
+import { mdiCalendarWeek, mdiClockOutline, mdiClose, mdiMapMarker } from '@mdi/js'
 import { useEventsStore } from '../stores/events.js'
 import { formatTime } from '../lib/date.js'
 import type { TeacherWithDetails } from '../lib/types.js'
@@ -41,7 +42,7 @@ const { weekDate, weekEvents, weekLoading } = useWeekEvents(
                 <v-card-title class="text-h5 pt-4 px-4">
                     {{ teacher.firstName }} {{ teacher.lastName }}
                     <v-btn
-                        icon="mdi-close"
+                        :icon="mdiClose"
                         variant="text"
                         size="small"
                         class="float-right"
@@ -79,7 +80,7 @@ const { weekDate, weekEvents, weekLoading } = useWeekEvents(
                                         <template #subtitle>
                                             <div class="d-flex align-center mt-1">
                                                 <v-icon
-                                                    icon="mdi-map-marker"
+                                                    :icon="mdiMapMarker"
                                                     size="small"
                                                     class="mr-1"
                                                 />
@@ -91,7 +92,7 @@ const { weekDate, weekEvents, weekLoading } = useWeekEvents(
                                             </div>
                                             <div class="d-flex align-center mt-1">
                                                 <v-icon
-                                                    icon="mdi-clock-outline"
+                                                    :icon="mdiClockOutline"
                                                     size="small"
                                                     class="mr-1"
                                                 />
@@ -109,7 +110,7 @@ const { weekDate, weekEvents, weekLoading } = useWeekEvents(
                         <v-spacer />
                         <v-btn
                             variant="tonal"
-                            prepend-icon="mdi-calendar-week"
+                            :prepend-icon="mdiCalendarWeek"
                             :to="{ path: '/planning', query: { teacher: teacher.id } }"
                         >
                             Voir le planning complet

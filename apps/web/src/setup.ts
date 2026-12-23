@@ -1,8 +1,8 @@
 import type { App } from 'vue'
 import { createPinia } from 'pinia'
 import { createVuetify } from 'vuetify'
-import { aliases, mdi } from 'vuetify/iconsets/mdi'
-import { fa } from 'vuetify/iconsets/fa'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { mdiCheckCircle } from '@mdi/js'
 
 /**
  * The plugins every render of the app needs, whoever owns the app: vite-ssg in
@@ -24,8 +24,9 @@ export function installPlugins(app: App, theme: string) {
             theme: { defaultTheme: theme },
             icons: {
                 defaultSet: 'mdi',
-                aliases,
-                sets: { mdi, fa },
+                // Vuetify's own path for this one is an older drawing.
+                aliases: { ...aliases, success: mdiCheckCircle },
+                sets: { mdi },
             },
         }),
     )

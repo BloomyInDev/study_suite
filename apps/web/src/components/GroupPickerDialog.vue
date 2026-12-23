@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { groupLabel } from '../lib/group-label.js'
 import { computed, ref, watch } from 'vue'
+import { mdiChevronDown, mdiChevronRight, mdiMagnify } from '@mdi/js'
 import type { Group } from '../lib/types.js'
 import { useGroupsStore } from '../stores/groups.js'
 
@@ -112,7 +113,7 @@ const confirm = () => {
                 <v-text-field
                     v-model="search"
                     label="Rechercher"
-                    prepend-inner-icon="mdi-magnify"
+                    :prepend-inner-icon="mdiMagnify"
                     variant="outlined"
                     density="compact"
                     hide-details
@@ -142,8 +143,8 @@ const confirm = () => {
                             <v-btn
                                 :icon="
                                     collapsed.has(node.group.id)
-                                        ? 'mdi-chevron-right'
-                                        : 'mdi-chevron-down'
+                                        ? mdiChevronRight
+                                        : mdiChevronDown
                                 "
                                 variant="text"
                                 size="x-small"

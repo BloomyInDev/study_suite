@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
+import { mdiArrowRight, mdiBookEdit, mdiCheckCircleOutline } from '@mdi/js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useAuthStore } from '../stores/auth.js'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
@@ -140,7 +141,7 @@ const doneCount = computed(() => upcomingAssignments.value.filter((a) => a.compl
                         <v-card v-else-if="card === 'assignments'">
                             <v-card-item>
                                 <template #prepend>
-                                    <v-icon color="primary" size="32">mdi-book-edit</v-icon>
+                                    <v-icon color="primary" size="32">{{ mdiBookEdit }}</v-icon>
                                 </template>
                                 <v-card-title>Devoirs à faire</v-card-title>
                                 <v-card-subtitle v-if="doneCount > 0">
@@ -166,9 +167,9 @@ const doneCount = computed(() => upcomingAssignments.value.filter((a) => a.compl
                                 v-else-if="todoAssignments.length === 0"
                                 class="text-medium-emphasis d-flex align-center"
                             >
-                                <v-icon color="success" class="mr-2"
-                                    >mdi-check-circle-outline</v-icon
-                                >
+                                <v-icon color="success" class="mr-2">{{
+                                    mdiCheckCircleOutline
+                                }}</v-icon>
                                 Rien à faire pour l'instant.
                             </v-card-text>
                             <v-list v-else density="compact">
@@ -186,7 +187,7 @@ const doneCount = computed(() => upcomingAssignments.value.filter((a) => a.compl
                                     variant="flat"
                                     color="primary"
                                     to="/homework"
-                                    append-icon="mdi-arrow-right"
+                                    :append-icon="mdiArrowRight"
                                 >
                                     Tous les devoirs
                                 </v-btn>

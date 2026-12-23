@@ -4,6 +4,7 @@ import { computed, inject, ref, watch } from 'vue'
 import type { Event } from '../lib/types.js'
 import { formatTime } from '../lib/date.js'
 import { scrapedColor, textOn } from '@studysuite/shared/color'
+import { mdiBookCheck, mdiBookEdit } from '@mdi/js'
 import EventDetailsDialog from './EventDetailsDialog.vue'
 import { LINKED_EVENT } from '../lib/linked-event.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
@@ -60,7 +61,7 @@ const customStyle = computed(() =>
                             :title="`${homework.length} devoir${homework.length > 1 ? 's' : ''} pour ce cours`"
                         >
                             <v-icon size="12">{{
-                                homeworkDone ? 'mdi-book-check' : 'mdi-book-edit'
+                                homeworkDone ? mdiBookCheck : mdiBookEdit
                             }}</v-icon>
                             {{ homework.length }}
                         </span>

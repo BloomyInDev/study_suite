@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { groupLabel } from '../lib/group-label.js'
 import { computed } from 'vue'
+import {
+    mdiAccountGroup,
+    mdiAccountPlus,
+    mdiBookOpen,
+    mdiCalendarRemove,
+    mdiClockOutline,
+    mdiClose,
+    mdiPencil,
+    mdiSchool,
+} from '@mdi/js'
 import { useAuthStore } from '../stores/auth.js'
 import { useAdminModeStore } from '../stores/admin-mode.js'
 import type { Assignment } from '../lib/types.js'
@@ -67,7 +77,7 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
                 >
                     {{ assignment.subject }}
                 </v-chip>
-                <v-btn icon="mdi-close" variant="text" size="small" @click="show = false" />
+                <v-btn :icon="mdiClose" variant="text" size="small" @click="show = false" />
             </v-card-title>
 
             <v-card-text class="pa-4">
@@ -76,21 +86,21 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
                         :color="dueColor(assignment.dueDate)"
                         variant="tonal"
                         size="small"
-                        prepend-icon="mdi-clock-outline"
+                        :prepend-icon="mdiClockOutline"
                     >
                         {{ formatDueRelative(assignment.dueDate) }}
                         <v-tooltip activator="parent" location="top">
                             {{ formatAbsolute(assignment.dueDate) }}
                         </v-tooltip>
                     </v-chip>
-                    <v-chip variant="tonal" size="small" prepend-icon="mdi-account-group">
+                    <v-chip variant="tonal" size="small" :prepend-icon="mdiAccountGroup">
                         {{ groupLabel(assignment.studentGroup) }}
                     </v-chip>
                     <v-chip
                         v-if="assignment.event"
                         variant="tonal"
                         size="small"
-                        prepend-icon="mdi-book-open"
+                        :prepend-icon="mdiBookOpen"
                     >
                         {{ assignment.event.title }}
                     </v-chip>
@@ -99,7 +109,7 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
                         color="warning"
                         variant="tonal"
                         size="small"
-                        prepend-icon="mdi-calendar-remove"
+                        :prepend-icon="mdiCalendarRemove"
                     >
                         {{ assignment.removedCourseTitle }} : cours retiré du planning
                         <v-tooltip activator="parent" location="top" max-width="280">
@@ -112,7 +122,7 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
                         color="teal-darken-2"
                         variant="flat"
                         size="small"
-                        prepend-icon="mdi-school"
+                        :prepend-icon="mdiSchool"
                     >
                         Donné par l'enseignant
                     </v-chip>
@@ -129,11 +139,11 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
 
                 <div class="d-flex flex-column ga-1 text-caption text-medium-emphasis">
                     <span v-if="assignment.createdBy">
-                        <v-icon size="12" class="mr-1">mdi-account-plus</v-icon>
+                        <v-icon size="12" class="mr-1">{{ mdiAccountPlus }}</v-icon>
                         Créé par {{ formatAuthor(assignment.createdBy, assignment.createdAt) }}
                     </span>
                     <span v-if="assignment.updatedBy">
-                        <v-icon size="12" class="mr-1">mdi-pencil</v-icon>
+                        <v-icon size="12" class="mr-1">{{ mdiPencil }}</v-icon>
                         Modifié par {{ formatAuthor(assignment.updatedBy, assignment.updatedAt) }}
                     </span>
                 </div>
@@ -151,7 +161,7 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
                     v-if="canEdit"
                     variant="tonal"
                     color="primary"
-                    prepend-icon="mdi-pencil"
+                    :prepend-icon="mdiPencil"
                     size="small"
                     @click="$emit('edit')"
                 >

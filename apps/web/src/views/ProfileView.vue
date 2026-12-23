@@ -9,6 +9,8 @@ import { API_URL } from '../lib/api-url'
 import { fetchCourseTitles } from '../lib/course-titles.js'
 import { saveMyStudentGroup } from '../lib/student-group.js'
 import { MAX_HIDDEN_COURSES } from '@studysuite/shared/hidden-courses'
+import { mdiAccount, mdiCellphoneCog, mdiCheckCircle, mdiPencil, mdiSchool } from '@mdi/js'
+import { siDiscord } from 'simple-icons'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useAuthStore } from '../stores/auth.js'
 import { useGroupsStore } from '../stores/groups.js'
@@ -83,13 +85,13 @@ const classChoices = computed(() => {
     return out.map((g) => ({ title: groupLabel(g), value: g.id }))
 })
 
-const ICONS: Record<string, string> = { discord: 'fa:fab fa-discord', iut: 'mdi-school' }
+const ICONS: Record<string, string> = { discord: siDiscord.path, iut: mdiSchool }
 
 const linkedAccounts = computed(() =>
     providers.providers.map((p) => ({
         key: p.id,
         label: p.label,
-        icon: ICONS[p.id] ?? 'mdi-account',
+        icon: ICONS[p.id] ?? mdiAccount,
         identity: auth.user?.identities.find((i) => i.provider === p.id) ?? null,
     })),
 )
@@ -132,7 +134,7 @@ async function saveClass() {
                         <v-btn
                             color="primary"
                             variant="flat"
-                            prepend-icon="mdi-cellphone-cog"
+                            :prepend-icon="mdiCellphoneCog"
                             @click="openAppSettings"
                         >
                             Ouvrir les réglages
@@ -195,7 +197,7 @@ async function saveClass() {
                                 </div>
                             </div>
                             <v-icon v-if="account.identity" color="success" size="20">
-                                mdi-check-circle
+                                {{ mdiCheckCircle }}
                             </v-icon>
                             <v-btn
                                 v-else-if="account.key === 'iut'"
@@ -273,7 +275,7 @@ async function saveClass() {
                         <v-btn
                             color="primary"
                             variant="flat"
-                            prepend-icon="mdi-pencil"
+                            :prepend-icon="mdiPencil"
                             @click="pickerOpen = true"
                         >
                             Changer
