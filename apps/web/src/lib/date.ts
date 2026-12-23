@@ -6,14 +6,17 @@ import {
     parisDayStart,
     parisParts,
     parisWeekStart,
+    toParisOffsetIso,
 } from '@studysuite/shared/time'
 
 export {
     addParisDays,
+    parisDate,
     parisDayEnd,
     parisDayStart,
     parisParts,
     parisWeekStart,
+    parseInstant,
 } from '@studysuite/shared/time'
 
 export const formatTime = (date: Date): string =>
@@ -136,6 +139,12 @@ export const toCalendarLocalDate = (date: Date): Date => {
     // eslint-disable-next-line no-restricted-syntax -- the one place a local reading is wanted
     return new Date(year, month - 1, day, hour, minute, second)
 }
+
+/**
+ * `2026-09-07T08:00`, the Paris reading a `datetime-local` input takes. It names
+ * no offset, so read it back with `parseInstant`, never `new Date()`.
+ */
+export const toDatetimeLocal = (date: Date): string => toParisOffsetIso(date).slice(0, 16)
 
 export const mondayOfWeek = (date: Date): Date => parisWeekStart(date)
 

@@ -16,6 +16,7 @@ import { useAdminModeStore } from '../stores/admin-mode.js'
 import type { Assignment } from '../lib/types.js'
 import { formatDueRelative } from '../lib/date.js'
 import { renderMarkdown } from '../lib/markdown.js'
+import { PLANNING_TZ } from '@studysuite/shared/time'
 
 const props = defineProps<{
     modelValue: boolean
@@ -55,7 +56,11 @@ function dueColor(iso: string) {
 }
 
 function formatAbsolute(iso: string) {
-    return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+    return new Date(iso).toLocaleString('fr-FR', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: PLANNING_TZ,
+    })
 }
 
 function formatAuthor(user: { displayName: string } | null, dateIso: string) {

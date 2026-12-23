@@ -12,6 +12,7 @@ import {
 import { useAuthStore } from '../stores/auth.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
 import { useConnectionStore } from '../stores/connection.js'
+import { parisDayEnd, parisDayStart } from '../lib/date.js'
 import AssignmentCard from '../components/AssignmentCard.vue'
 
 const auth = useAuthStore()
@@ -26,8 +27,8 @@ const assignments = computed(() => store.items)
 const loading = computed(() => store.loading)
 
 const now = new Date()
-const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-const todayEnd = todayStart + 86400000
+const todayStart = parisDayStart(now).getTime()
+const todayEnd = parisDayEnd(now).getTime()
 
 const filtered = computed(() => {
     const q = search.value.trim().toLowerCase()
