@@ -26,7 +26,8 @@ pnpm -F @studysuite/shared test   # single package
 
 # Lint / format
 pnpm lint
-pnpm format
+pnpm format        # write
+pnpm format:check  # what CI runs on a pull request
 
 # Database (requires DATABASE_URL in .env)
 pnpm -F @studysuite/db db:generate  # generate migration from schema
@@ -973,6 +974,11 @@ names, so nothing typed into the url reaches the head or the card.
 (`:latest`) and `staging` (`:staging`), each labelled with its commit
 (`org.opencontainers.image.revision`), which is how to tell what a host runs.
 
+**Nothing is built unless the checks pass.** `checks.yaml` runs on every pull
+request, and `build.yaml` calls it before building: lint, typecheck, the tests
+under two timezones, `drizzle-kit check` and the two web builds. Formatting is
+checked on pull requests only, so it cannot hold back a hotfix.
+
 **Staging deploys itself.** After a push to `staging` builds, the
 `deploy-staging` job opens an SSH connection to the host and the preview stack
 pulls and restarts. **Production does not**: someone runs
@@ -1036,10 +1042,12 @@ Common types: `feat`, `fix`, `chore`, `refactor`, `docs`, `build`, `ci`, `test`.
   entry after generating, and never `git checkout --` that file to undo unrelated
   churn, because it takes the new entry with it.
   `pnpm -F @studysuite/db exec drizzle-kit check` verifies the chain.
-- `pnpm format` reformats the whole repo, which is not prettier-clean. It rewrites
-  files no one touched, `pnpm-lock.yaml` and the drizzle snapshots included. Run
-  `pnpm exec prettier --write <the files you changed>` instead. Reverting the
-  collateral afterwards is what loses generated content.
+- CI refuses a pull request that is not prettier-clean: run `pnpm format` before
+  committing. The lockfile, the drizzle migrations, `resources.json` and this file
+  are in `.prettierignore`.
+- One statement per inline handler in a template. Prettier drops the semicolon of
+  `@click="a(); b()"` (`semi: false`), which Vue then cannot parse: lint and
+  typecheck pass, the build fails. Move it to a function.
 - Cross-week move detection works because `insertAllChanges` sees all weeks' diffs at once. Adding per-week change insertion would regress this.
 - The service worker never serves a page or an unhashed file from the cache
   while the network answers, and precaches `/assets/` alone. See
