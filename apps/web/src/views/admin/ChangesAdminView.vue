@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { mdiAlertOutline, mdiArrowRight, mdiMagnify } from '@mdi/js'
 import { useEventsStore } from '../../stores/events.js'
 import { useGroupsStore } from '../../stores/groups.js'
 import { groupLabel } from '../../lib/group-label.js'
@@ -137,7 +138,7 @@ const truncated = computed(() => changes.value.length >= PAGE_LIMIT)
                 <v-text-field
                     v-model="search"
                     label="Rechercher"
-                    prepend-inner-icon="mdi-magnify"
+                    :prepend-inner-icon="mdiMagnify"
                     clearable
                     density="compact"
                     variant="outlined"
@@ -152,7 +153,7 @@ const truncated = computed(() => changes.value.length >= PAGE_LIMIT)
             variant="tonal"
             density="compact"
             class="mb-2"
-            icon="mdi-alert-outline"
+            :icon="mdiAlertOutline"
         >
             {{ PAGE_LIMIT }} changements affichés au maximum — réduisez la période pour tout voir.
         </v-alert>
@@ -204,11 +205,7 @@ const truncated = computed(() => changes.value.length >= PAGE_LIMIT)
                                         {{ formatSlot(change.start, change.end) }}
                                     </span>
                                     <template v-if="change.newStart && change.newEnd">
-                                        <v-icon
-                                            icon="mdi-arrow-right"
-                                            size="x-small"
-                                            class="mx-1"
-                                        />
+                                        <v-icon :icon="mdiArrowRight" size="x-small" class="mx-1" />
                                         <strong>
                                             {{ formatSlot(change.newStart, change.newEnd) }}
                                         </strong>
@@ -223,7 +220,7 @@ const truncated = computed(() => changes.value.length >= PAGE_LIMIT)
                                     <span class="text-decoration-line-through">
                                         {{ row.before }}
                                     </span>
-                                    <v-icon icon="mdi-arrow-right" size="x-small" class="mx-1" />
+                                    <v-icon :icon="mdiArrowRight" size="x-small" class="mx-1" />
                                     {{ row.after }}
                                 </div>
                             </td>

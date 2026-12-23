@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { mdiDoorOpen } from '@mdi/js'
 import { backend } from '../lib/api.js'
+import { useConnectionStore } from '../stores/connection.js'
 import { useEventsStore } from '../stores/events.js'
 import type { Event, Room } from '../lib/types.js'
 import { formatTime } from '../lib/date.js'
+import { isOnlineRoom } from '../lib/rooms.js'
 
 const eventsStore = useEventsStore()
+const connection = useConnectionStore()
 
 const rooms = ref<Room[]>([])
 const events = ref<Event[]>([])
 const loading = ref(true)
+const failed = ref(false)
 // Ticking, so the list does not keep showing rooms whose next class has since
 // started.
 const now = ref(new Date())
 let tick: ReturnType<typeof setInterval> | null = null
 
-// Online "rooms" are not somewhere you can go and sit.
-const isPhysical = (name: string) => !/en ligne|distanciel|\bCEL\b/i.test(name)
-
-onMounted(async () => {
+async function load() {
     try {
         const [roomsRes, dayEvents] = await Promise.all([
             backend.api.rooms.$get(),
@@ -29,9 +31,21 @@ onMounted(async () => {
         // then shows no free rooms instead of throwing.
         if (roomsRes.ok) rooms.value = (await roomsRes.json()).data
         events.value = dayEvents
+        failed.value = false
+    } catch {
+        failed.value = true
     } finally {
         loading.value = false
     }
+}
+
+watch(
+    () => connection.retries,
+    () => void load(),
+)
+
+onMounted(() => {
+    void load()
     tick = setInterval(() => {
         now.value = new Date()
     }, 60_000)
@@ -52,7 +66,7 @@ const free = computed<FreeRoom[]>(() => {
     const result: FreeRoom[] = []
 
     for (const room of rooms.value) {
-        if (!isPhysical(room.name)) continue
+        if (isOnlineRoom(room.name)) continue
         const booked = events.value.filter((e) => e.rooms.some((r) => r.id === room.id))
         if (booked.some((e) => e.start <= t && e.end > t)) continue
 
@@ -75,7 +89,7 @@ const hhmm = (d: Date) => formatTime(d).replace(':', 'h')
     <v-card>
         <v-card-item>
             <template #prepend>
-                <v-icon color="primary" size="32">mdi-door-open</v-icon>
+                <v-icon color="primary" size="32">{{ mdiDoorOpen }}</v-icon>
             </template>
             <v-card-title>Salles libres</v-card-title>
             <v-card-subtitle>maintenant — {{ hhmm(now) }}</v-card-subtitle>
@@ -83,6 +97,10 @@ const hhmm = (d: Date) => formatTime(d).replace(':', 'h')
 
         <v-card-text v-if="loading" class="text-center py-6">
             <v-progress-circular indeterminate color="primary" size="32" />
+        </v-card-text>
+
+        <v-card-text v-else-if="failed && free.length === 0" class="text-medium-emphasis">
+            Indisponibles {{ connection.online ? "pour l'instant" : 'hors ligne' }}.
         </v-card-text>
 
         <v-card-text v-else-if="free.length === 0" class="text-medium-emphasis">

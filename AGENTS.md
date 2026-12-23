@@ -26,7 +26,8 @@ pnpm -F @studysuite/shared test   # single package
 
 # Lint / format
 pnpm lint
-pnpm format
+pnpm format        # write
+pnpm format:check  # what CI runs on a pull request
 
 # Database (requires DATABASE_URL in .env)
 pnpm -F @studysuite/db db:generate  # generate migration from schema
@@ -83,8 +84,9 @@ formatting. Its tests, and the api's, must pass under any `TZ`.
 - `dateFormat=unix-instant` and `unix-ms-instant` are deprecated aliases of
   `unix` and `unix-ms`, kept for clients that already send them.
 - eslint bans the `Date` getters, `Date.UTC` and `new Date(y, m, d)` in `.ts`
-  files outside `shared/time`. `.vue` files are not linted, so the views rely
-  on review.
+  and `.vue` files, templates included, outside `shared/time` and tests. It does
+  not see `new Date('2026-09-07T08:00')`, which reads the browser's timezone (use
+  `parseInstant`), nor a `toLocaleString` without `timeZone`.
 - **An image built before migration `0017` must never run against a migrated
   database.** Until then timestamps were Paris wall-clock labelled UTC; such a
   scraper would reconcile every course as moved by an hour or two and fill
@@ -110,7 +112,7 @@ mapping `ENV_VAR_NAME` to `dot.path`. Both `apps/api` and `apps/scraper` use it.
 | Table                       | Purpose                                           |
 | --------------------------- | ------------------------------------------------- |
 | `events`                    | Scraped course events (title, startDate, endDate) |
-| `locations`                 | Room names                                        |
+| `locations`                 | Room names, and where each is (`path`)            |
 | `teachers`                  | Teacher first/last name                           |
 | `student_groups`            | Group internal names (e.g. `BUT3-A`)              |
 | `student_group_memberships` | Parent/child hierarchy between groups             |
@@ -241,7 +243,8 @@ Middle lines are categorized:
 - **Teacher**: matches `UPPERCASE_LAST   TitleCase_First`, a 3-space separator after
   NBSP normalization. Regex:
   `/^[A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ' \-]*   [A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ' \-]*$/`
-- **Path line**: contains `/`. Building hierarchy, discarded
+- **Path line**: contains `/`. Building hierarchy, kept as the `path` of the room
+  line above it (see [Room paths](#room-paths))
 - **Room**: lines before the first teacher that are not path lines
 - **Group**: lines after the last teacher that are not path lines
 
@@ -252,6 +255,68 @@ enabled, only names already in `student_groups` are accepted, and an unknown nam
 reads as a room instead, since that is what it usually is. Run once without it to
 discover the real groups, purge the bogus rows, then turn it on. It is ignored while
 the table is empty, so a fresh database still bootstraps.
+
+### apps/scraper-ade: the whole IUT
+
+`apps/scraper-ade` replays ADE's GWT-RPC calls over HTTP instead of driving a
+browser, and is what production runs. Its `data=` URL unlocks 50 resources, one
+department's groups, but **the session reads any resource id** handed to
+`getTimetable`. With `scrape.resourceMap` set to a `resources.json` from the
+proseconsult toolkit (`[{ id, path, name }]`, rebuilt each September), it
+scrapes every department in it.
+
+- **Batches.** ADE refuses more than 60 resources per call
+  (`#MsgSelectionSize`), and a year of 60 makes the IUT's gateway answer 504,
+  so calls go per department, at most 60 resources, `weeksPerCall` weeks
+  (default 8) at a time, with retries. About 100 calls, one minute. Any call
+  that still fails throws before reconciling.
+- **Group names.** The planning prints `S1` for an Informatique TD group and a
+  GEII one alike, and `internal_name` is unique. An event seen by the home
+  department's batch (the department of the `data=` resources) keeps bare
+  names, which is everything scraped before. An event only other departments
+  see gets `S1 (GEII)`, with `display_name` `S1`. The rule depends on the event
+  alone, never on what else a run saw, so names do not flip between runs.
+  Department names are folded to ASCII (`Genie bio`): the prose-etudiant tree
+  prints `G?nie bio`, and both spellings must give the same name.
+- **The map keys on ADE ids.** Ids survive a year; tree paths and names do not.
+  Only the department is read from a path.
+- **Never drop the map once used.** `applyWeekEvents` deletes what a run did
+  not return, so a run without it (or the old Playwright `scraper`) reads every
+  other department's course as cancelled, and fills `event_changes`.
+- **The first import** adds ~20 000 courses. Run it once as
+  `pnpm -F @studysuite/scraper-ade scrape --no-changes`, which reconciles
+  without writing `event_changes`, before the loop starts with the map, or the
+  changes feed of anyone with no group picked is nothing but additions.
+- **Event shapes other departments use.** A box spanning whole day columns is
+  the same hours on each day (refused if not aligned on columns). A second
+  hours line is a room change mid-course: one event per hours line. Room lines
+  after the last hours line are added to the event.
+
+### Room paths
+
+The planning prints a path line under most rooms:
+`Montpellier / IUT Montpellier - Sète : Site de Mtp / K / 1`, city, site,
+building, floor. Both scrapers keep it as the room's `path`, and
+`locations.path` stores it raw. `parseRoomPath()`
+(`@studysuite/shared/room-path`) reads it.
+
+- **The shape varies**, being typed by hand in ADE: two segments for a site with
+  no building (`Sète / Pôle Universitaire Michèle Weil`), three with no city
+  (`ENSCM / Bât F / RdC`), and the floor written `0`, `RdC`, `Rdc` or left empty.
+  Store the raw line and fix the parser, never the column.
+- **Written in a pass of its own**, `updateLocationPaths`, after reconciling: once
+  per run for scraper-ade, once per week for the Prose scraper.
+  `applyWeekEvents` only writes the rooms of events it inserts, and nearly every
+  event is untouched on an ordinary run.
+- **Never written back to null.** Some events print a room without its path;
+  that is not the room moving. A room printed with a new path gets it.
+- **Not part of an event's identity.** `relKey` keys on room names, so a path
+  appearing or changing reconciles nothing and adds nothing to `event_changes`.
+- **ADE wins over the room's name.** When the code in a name disagrees with the
+  path (`A101` is on the RDC according to ADE), the path is right. The name only
+  places a room ADE prints no path for, or fills an empty floor.
+- In the 2026-27 year, 212 of 236 rooms have a path, exactly one each. The rest
+  are online slots, placeholders (`Salle indéterminée`) and outside places.
 
 ---
 
@@ -604,7 +669,7 @@ Authorization header, which is the same reason it comes back that way.
 
 Vue 3 + Vuetify 3 + Pinia SPA.
 
-**Icon setup**: both `mdi` (default) and `fa` iconsets registered. Use `mdi-*` for standard icons, `fa:fab fa-*` for brand icons (e.g. Discord: `fa:fab fa-discord`).
+**Icon setup**: icons are SVG paths imported by name, so the bundle holds only the ones used. Standard icons: `import { mdiHome } from '@mdi/js'`, then `:icon="mdiHome"`. Brand icons: `import { siDiscord } from 'simple-icons'`, then `:icon="siDiscord.path"`. A string such as `icon="mdi-home"` draws nothing: no icon font is loaded.
 
 **Route structure**:
 | Path | Auth | Component |
@@ -614,7 +679,6 @@ Vue 3 + Vuetify 3 + Pinia SPA.
 | `/auth/callback` | none | AuthCallbackView |
 | `/` | none | HomeView |
 | `/planning` | none | PlanningView |
-| `/planning/compare` | none | PlanningComparisonView |
 | `/teachers` | none | TeachersView |
 | `/rooms` | none | RoomsView |
 | `/profile` | user | ProfileView |
@@ -638,6 +702,29 @@ dialog) and owns the homework dialogs, mounted once in `App.vue` by
 `AssignmentDialogs.vue`. Open them with `openDetail` / `openCreate(event?)` /
 `openEdit` rather than mounting another copy, or a homework added in one place
 will not show in the others.
+
+### The Android app's copy of the planning
+
+The Android app syncs the account's own timetable in the background, for its
+course pill. `lib/use-week.ts` (the planning and the home page) shows that copy first
+(`lib/native-planning.ts`, over the bridge in `lib/android-app.ts`), then the api's
+answer. The copy stays when the request fails, when its `Date` header is older than
+the app's sync (an answer from a cache), or until the groups load: before that a class
+is asked for without its ancestors. In a browser there is no bridge and none of this
+runs. The file's format is documented in the app's `Timetable.kt`; change both.
+
+### Offline and out-of-date data
+
+`stores/connection.ts` holds whether there is a network and how old the timetables on
+screen are; `ConnectionStrip.vue` says so under the toolbar, in orange past 24 h.
+
+- It reads `navigator.onLine`, which the Android app corrects (a VPN counts as a
+  network otherwise) while also failing every request at once.
+- A component showing a timetable calls `reportShown`; `useWeek` does it already.
+- An answer is `stale` when offline, on a 5xx, or when the service worker marks it as
+  its copy (`x-from-cache`, `lib/from-cache.ts`).
+- To load again once the network or the server is back, watch `retries`.
+- A card that could not load says so. "Nothing to do" is for an answer that was empty.
 
 ### Teacher accounts
 
@@ -691,18 +778,33 @@ server-rendered page stays inert.
 
 **API client** (`src/lib/api.ts`): typed Hono client via `hono/client` using `AppType` exported from `apps/api`.
 
-### The push service worker
+### The service worker
 
-`public/sw.js` handles `push` and `notificationclick`, and nothing else. It is
-**not** a caching worker and must not become one: nginx substitutes the real
-origin into a fresh copy of `dist` at every container start (see below), and a
-Workbox-style precache would keep serving the previous one. It registers no
-`fetch` handler at all, which is the cheapest way to guarantee that.
+`sw/sw.ts` is built by vite-plugin-pwa (`injectManifest`) into `/sw.js`, the URL
+every push subscription is registered under, so it must keep that name. It does
+two jobs: the offline planning, and course reminders (`push`,
+`notificationclick`, `pushsubscriptionchange`). `lib/service-worker.ts`
+registers it on every load and asks for an update each time.
 
-It lives in `public/`, so it is copied verbatim and never bundled. That makes it
-plain JS, unable to import from `src/`. eslint needs the `self` global declared
-for it explicitly (`eslint.config.js`), since typescript-eslint's blanket
-`no-undef` suppression only covers TS files.
+It caches, but nothing that nginx rewrites at boot or a deploy replaces under
+the same name. nginx substitutes the real origin into a fresh copy of `dist` at
+every container start (see below), so a cache-first page would serve the
+previous one:
+
+- **Pages** are network first (10 s), falling back to the copy from the last
+  visit, then to `/` as an app shell. Never precached.
+- **`/assets/`** is precached and served from the cache. The names carry a
+  content hash and a fresh page names the new ones. The precache is fetched
+  after nginx's substitution, so a `SITE_URL` changed by a restart alone stays
+  old in the cached chunks until the next build.
+- **The planning's api reads** (`events`, `groups`, `teachers`, a room's events,
+  `config`) are network first, kept 14 days, and marked `x-from-cache` so the
+  page can say it is showing a copy. Homework, the account and push stay
+  network only. Logging out drops that cache (`clearOfflineData`).
+
+A new build's worker takes over at once (`skipWaiting`, `clientsClaim`) and
+drops the previous precache. `tsc -p sw` typechecks it; it can import from
+`src/` (`lib/from-cache.ts`).
 
 `lib/push.ts` owns the browser side: registration, `pushManager.subscribe`, and
 keeping the api's row in step. Two things it has to get right. A real click has to
@@ -872,6 +974,11 @@ names, so nothing typed into the url reaches the head or the card.
 (`:latest`) and `staging` (`:staging`), each labelled with its commit
 (`org.opencontainers.image.revision`), which is how to tell what a host runs.
 
+**Nothing is built unless the checks pass.** `checks.yaml` runs on every pull
+request, and `build.yaml` calls it before building: lint, typecheck, the tests
+under two timezones, `drizzle-kit check` and the two web builds. Formatting is
+checked on pull requests only, so it cannot hold back a hotfix.
+
 **Staging deploys itself.** After a push to `staging` builds, the
 `deploy-staging` job opens an SSH connection to the host and the preview stack
 pulls and restarts. **Production does not**: someone runs
@@ -935,13 +1042,16 @@ Common types: `feat`, `fix`, `chore`, `refactor`, `docs`, `build`, `ci`, `test`.
   entry after generating, and never `git checkout --` that file to undo unrelated
   churn, because it takes the new entry with it.
   `pnpm -F @studysuite/db exec drizzle-kit check` verifies the chain.
-- `pnpm format` reformats the whole repo, which is not prettier-clean. It rewrites
-  files no one touched, `pnpm-lock.yaml` and the drizzle snapshots included. Run
-  `pnpm exec prettier --write <the files you changed>` instead. Reverting the
-  collateral afterwards is what loses generated content.
+- CI refuses a pull request that is not prettier-clean: run `pnpm format` before
+  committing. The lockfile, the drizzle migrations, `resources.json` and this file
+  are in `.prettierignore`.
+- One statement per inline handler in a template. Prettier drops the semicolon of
+  `@click="a(); b()"` (`semi: false`), which Vue then cannot parse: lint and
+  typecheck pass, the build fails. Move it to a function.
 - Cross-week move detection works because `insertAllChanges` sees all weeks' diffs at once. Adding per-week change insertion would regress this.
-- The push service worker must stay cache-free. See
-  [The push service worker](#the-push-service-worker). Adding Workbox precaching
-  would serve the pre-substitution `__SITE_URL__` build.
+- The service worker never serves a page or an unhashed file from the cache
+  while the network answers, and precaches `/assets/` alone. See
+  [The service worker](#the-service-worker): nginx rewrites `dist` at boot, so
+  a cache-first page would serve the previous deploy, or another origin.
 - Never read an event timestamp's day or hour with the `Date` getters. See
   [Time](#time-the-calendar-is-pariss).

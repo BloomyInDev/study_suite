@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { groupLabel } from '../../lib/group-label.js'
 import { API_URL } from '../../lib/api-url'
-import { authHeaders } from '../../lib/auth-headers.js'
+import { authFetch } from '../../lib/auth-fetch.js'
 import { ref, onMounted, computed } from 'vue'
+import { mdiArrowRight, mdiDelete, mdiLinkPlus, mdiPlus } from '@mdi/js'
+import { siDiscord } from 'simple-icons'
 import { useGroupsStore } from '../../stores/groups.js'
 import { useNotificationsStore } from '../../stores/notifications.js'
 
@@ -32,7 +34,6 @@ interface DiscordGuild {
 
 const groups = useGroupsStore()
 const notifs = useNotificationsStore()
-
 
 const guilds = ref<Guild[]>([])
 const loading = ref(false)
@@ -64,7 +65,7 @@ const deletingMapping = ref<string | null>(null)
 async function fetchGuilds() {
     loading.value = true
     try {
-        const res = await fetch(`${API_URL}/api/admin/guilds`, { headers: authHeaders() })
+        const res = await authFetch(`${API_URL}/api/admin/guilds`)
         const body = (await res.json()) as { data: Guild[] }
         guilds.value = body.data
     } finally {
@@ -76,7 +77,7 @@ async function fetchMyDiscordGuilds() {
     loadingDiscordGuilds.value = true
     myDiscordGuilds.value = []
     try {
-        const res = await fetch(`${API_URL}/api/auth/discord/my-guilds`, { headers: authHeaders() })
+        const res = await authFetch(`${API_URL}/api/auth/discord/my-guilds`)
         if (!res.ok) {
             const body = (await res.json()) as { error: { code: string } }
             if (body.error.code === 'TOKEN_EXPIRED' || body.error.code === 'NO_TOKEN') {
@@ -107,9 +108,9 @@ function prefillGuildForm(dGuild: DiscordGuild) {
 async function addGuild() {
     savingGuild.value = true
     try {
-        const res = await fetch(`${API_URL}/api/admin/guilds`, {
+        const res = await authFetch(`${API_URL}/api/admin/guilds`, {
             method: 'POST',
-            headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(guildForm.value),
         })
         if (!res.ok) throw new Error()
@@ -128,9 +129,8 @@ async function addGuild() {
 async function deleteGuild(guild: Guild) {
     deletingGuild.value = guild.id
     try {
-        await fetch(`${API_URL}/api/admin/guilds/${guild.id}`, {
+        await authFetch(`${API_URL}/api/admin/guilds/${guild.id}`, {
             method: 'DELETE',
-            headers: authHeaders(),
         })
         guilds.value = guilds.value.filter((g) => g.id !== guild.id)
         notifs.success('Serveur supprimé')
@@ -151,28 +151,34 @@ async function addMapping() {
     if (!mappingTarget.value) return
     savingMapping.value = true
     try {
-        const res = await fetch(`${API_URL}/api/admin/guilds/${mappingTarget.value.id}/mappings`, {
-            method: 'POST',
-            headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-            body: JSON.stringify(
-                mappingForm.value.userRole === 'student'
-                    ? {
-                          discordRoleId: mappingForm.value.discordRoleId,
-                          userRole: 'student',
-                          studentGroupId: mappingForm.value.studentGroupId,
-                      }
-                    : {
-                          discordRoleId: mappingForm.value.discordRoleId,
-                          userRole: 'teacher',
-                      },
-            ),
-        })
+        const res = await authFetch(
+            `${API_URL}/api/admin/guilds/${mappingTarget.value.id}/mappings`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(
+                    mappingForm.value.userRole === 'student'
+                        ? {
+                              discordRoleId: mappingForm.value.discordRoleId,
+                              userRole: 'student',
+                              studentGroupId: mappingForm.value.studentGroupId,
+                          }
+                        : {
+                              discordRoleId: mappingForm.value.discordRoleId,
+                              userRole: 'teacher',
+                          },
+                ),
+            },
+        )
         if (!res.ok) throw new Error()
         const body = (await res.json()) as { data: RoleMapping }
         const guild = guilds.value.find((g) => g.id === mappingTarget.value!.id)
         if (guild) {
             const group = groups.allGroups.find((g) => g.id === mappingForm.value.studentGroupId)
-            guild.mappings.push({ ...body.data, studentGroupName: group ? groupLabel(group) : null })
+            guild.mappings.push({
+                ...body.data,
+                studentGroupName: group ? groupLabel(group) : null,
+            })
         }
         notifs.success('Liaison ajoutée')
         mappingDialog.value = false
@@ -186,9 +192,8 @@ async function addMapping() {
 async function deleteMapping(guild: Guild, mapping: RoleMapping) {
     deletingMapping.value = mapping.id
     try {
-        await fetch(`${API_URL}/api/admin/guilds/${guild.id}/mappings/${mapping.id}`, {
+        await authFetch(`${API_URL}/api/admin/guilds/${guild.id}/mappings/${mapping.id}`, {
             method: 'DELETE',
-            headers: authHeaders(),
         })
         guild.mappings = guild.mappings.filter((m) => m.id !== mapping.id)
         notifs.success('Liaison supprimée')
@@ -213,7 +218,7 @@ onMounted(fetchGuilds)
             <div class="d-flex ga-2">
                 <v-btn
                     variant="tonal"
-                    prepend-icon="fa:fab fa-discord"
+                    :prepend-icon="siDiscord.path"
                     size="small"
                     @click="openDiscordPanel"
                 >
@@ -221,7 +226,7 @@ onMounted(fetchGuilds)
                 </v-btn>
                 <v-btn
                     color="primary"
-                    prepend-icon="mdi-plus"
+                    :prepend-icon="mdiPlus"
                     size="small"
                     @click="guildDialog = true"
                 >
@@ -243,7 +248,7 @@ onMounted(fetchGuilds)
         <v-card v-for="guild in guilds" :key="guild.id" class="mb-4">
             <v-card-item>
                 <template #prepend>
-                    <v-icon color="indigo" icon="fa:fab fa-discord" />
+                    <v-icon color="indigo" :icon="siDiscord.path" />
                 </template>
                 <v-card-title>{{ guild.name }}</v-card-title>
                 <v-card-subtitle>{{ guild.discordGuildId }}</v-card-subtitle>
@@ -252,13 +257,13 @@ onMounted(fetchGuilds)
                         <v-btn
                             size="small"
                             variant="tonal"
-                            prepend-icon="mdi-link-plus"
+                            :prepend-icon="mdiLinkPlus"
                             @click="openMappingDialog(guild)"
                         >
                             Ajouter liaison
                         </v-btn>
                         <v-btn
-                            icon="mdi-delete"
+                            :icon="mdiDelete"
                             size="small"
                             variant="text"
                             color="error"
@@ -274,7 +279,7 @@ onMounted(fetchGuilds)
             <v-list v-if="guild.mappings.length > 0" density="compact">
                 <v-list-item v-for="mapping in guild.mappings" :key="mapping.id">
                     <template #prepend>
-                        <v-icon size="16" color="medium-emphasis">mdi-arrow-right</v-icon>
+                        <v-icon size="16" color="medium-emphasis">{{ mdiArrowRight }}</v-icon>
                     </template>
                     <v-list-item-title class="text-body-2">
                         Rôle
@@ -289,7 +294,7 @@ onMounted(fetchGuilds)
                     </v-list-item-title>
                     <template #append>
                         <v-btn
-                            icon="mdi-delete"
+                            :icon="mdiDelete"
                             size="x-small"
                             variant="text"
                             color="error"
@@ -309,7 +314,7 @@ onMounted(fetchGuilds)
         <v-dialog v-model="discordPanelOpen" max-width="560">
             <v-card>
                 <v-card-title class="pt-4 px-4 d-flex align-center ga-2">
-                    <v-icon color="indigo" icon="fa:fab fa-discord" />
+                    <v-icon color="indigo" :icon="siDiscord.path" />
                     Mes serveurs Discord
                 </v-card-title>
                 <v-card-subtitle class="px-4 pb-2">
@@ -331,7 +336,11 @@ onMounted(fetchGuilds)
                     <div v-for="dGuild in myDiscordGuilds" :key="dGuild.id" class="mb-4">
                         <div class="d-flex align-center ga-2 mb-2">
                             <v-avatar size="28" :image="guildIconUrl(dGuild) ?? undefined">
-                                <v-icon v-if="!guildIconUrl(dGuild)" size="16">mdi-discord</v-icon>
+                                <v-icon
+                                    v-if="!guildIconUrl(dGuild)"
+                                    size="16"
+                                    :icon="siDiscord.path"
+                                />
                             </v-avatar>
                             <span class="font-weight-medium">{{ dGuild.name }}</span>
                             <v-chip
@@ -346,7 +355,7 @@ onMounted(fetchGuilds)
                                 size="x-small"
                                 variant="tonal"
                                 color="primary"
-                                prepend-icon="mdi-plus"
+                                :prepend-icon="mdiPlus"
                                 @click="prefillGuildForm(dGuild)"
                             >
                                 Ajouter

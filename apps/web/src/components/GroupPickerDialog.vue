@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { groupLabel } from '../lib/group-label.js'
 import { computed, ref, watch } from 'vue'
+import { mdiChevronDown, mdiChevronRight, mdiMagnify } from '@mdi/js'
 import type { Group } from '../lib/types.js'
 import { useGroupsStore } from '../stores/groups.js'
 
@@ -82,7 +83,10 @@ const displayNodes = computed(() => {
     const q = search.value.trim().toLowerCase()
     if (!q) return treeNodes.value
     return groups.visibleGroups
-        .filter((g) => groupLabel(g).toLowerCase().includes(q) || g.internalName.toLowerCase().includes(q))
+        .filter(
+            (g) =>
+                groupLabel(g).toLowerCase().includes(q) || g.internalName.toLowerCase().includes(q),
+        )
         .map((g) => ({ group: g, depth: 0, isLeaf: !g.children?.length }))
 })
 
@@ -112,7 +116,7 @@ const confirm = () => {
                 <v-text-field
                     v-model="search"
                     label="Rechercher"
-                    prepend-inner-icon="mdi-magnify"
+                    :prepend-inner-icon="mdiMagnify"
                     variant="outlined"
                     density="compact"
                     hide-details
@@ -141,9 +145,7 @@ const confirm = () => {
                         <template v-if="!node.isLeaf && !search" #append>
                             <v-btn
                                 :icon="
-                                    collapsed.has(node.group.id)
-                                        ? 'mdi-chevron-right'
-                                        : 'mdi-chevron-down'
+                                    collapsed.has(node.group.id) ? mdiChevronRight : mdiChevronDown
                                 "
                                 variant="text"
                                 size="x-small"

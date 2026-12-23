@@ -6,11 +6,12 @@ import {
     enhanceEvent,
     type Event,
     type EventChange,
+    type WeekAnswer,
 } from '../lib/types.js'
+import { FROM_CACHE_HEADER } from '../lib/from-cache.js'
 import { addParisDays, mondayOfWeek, toIsoDateString } from '../lib/date.js'
 
-interface CachedEvents {
-    events: Event[]
+interface CachedEvents extends WeekAnswer {
     fetchedAt: number
 }
 
@@ -30,6 +31,19 @@ const buildCacheKey = (
 
 /** The `excludeTitle` query param, left out entirely when nothing is hidden. */
 const excludeQuery = (titles: string[]) => (titles.length > 0 ? { excludeTitle: titles } : {})
+
+/**
+ * When the server sent an answer, and whether it is a cache's copy, as `WeekAnswer`
+ * has them. A server that sends no `Date` counts as answering now.
+ */
+const origin = (res: {
+    ok: boolean
+    status: number
+    headers: Headers
+}): Pick<WeekAnswer, 'answeredAt' | 'stale'> => ({
+    answeredAt: res.ok ? Date.parse(res.headers.get('date') ?? '') || Date.now() : null,
+    stale: !navigator.onLine || res.headers.has(FROM_CACHE_HEADER) || res.status >= 500,
+})
 
 export const useEventsStore = defineStore('events', {
     state: () => ({
@@ -52,20 +66,20 @@ export const useEventsStore = defineStore('events', {
             duration: Duration,
             date: Date,
             excludeTitles: string[] = [],
-        ): Event[] | null {
+        ): WeekAnswer | null {
             const key = buildCacheKey(groupIds, duration, date, excludeTitles)
-            return this.isCacheValid(key) ? this.cache.get(key)!.events : null
+            return this.isCacheValid(key) ? this.cache.get(key)! : null
         },
 
         setCache(
             groupIds: string[],
             duration: Duration,
             date: Date,
-            events: Event[],
+            answer: WeekAnswer,
             excludeTitles: string[] = [],
         ) {
             this.cache.set(buildCacheKey(groupIds, duration, date, excludeTitles), {
-                events,
+                ...answer,
                 fetchedAt: Date.now(),
             })
         },
@@ -81,23 +95,36 @@ export const useEventsStore = defineStore('events', {
             date: Date,
             excludeTitles: string[] = [],
         ): Promise<Event[]> {
+            return (await this.fetchAnswer(groupIds, duration, date, excludeTitles)).events
+        },
+
+        /** `fetchEvents`, with when the server answered. */
+        async fetchAnswer(
+            groupIds: string[],
+            duration: Duration,
+            date: Date,
+            excludeTitles: string[] = [],
+        ): Promise<WeekAnswer> {
             const cached = this.getCached(groupIds, duration, date, excludeTitles)
             if (cached) return cached
 
             this.loading = true
             try {
                 let all: Event[]
+                let from: ReturnType<typeof origin>
                 if (duration === Duration.WEEK) {
                     const monday = mondayOfWeek(date)
                     const res = await backend.api.events.week.$get({
                         query: { date: toIsoDateString(monday), ...excludeQuery(excludeTitles) },
                     })
+                    from = origin(res)
                     const weekBody = await res.json()
                     all = (weekBody.data ?? []).map(enhanceEvent)
                 } else {
                     const res = await backend.api.events.day.$get({
                         query: { date: toIsoDateString(date), ...excludeQuery(excludeTitles) },
                     })
+                    from = origin(res)
                     const dayBody = await res.json()
                     all = (dayBody.data ?? []).map(enhanceEvent)
                 }
@@ -107,8 +134,12 @@ export const useEventsStore = defineStore('events', {
                         ? all.filter((e) => e.groups.some((g) => groupIds.includes(g.id)))
                         : all
 
-                this.setCache(groupIds, duration, date, filtered, excludeTitles)
-                return filtered
+                const answer = { events: filtered, ...from }
+                // A copy is asked for again next time: the server may be back.
+                if (!from.stale) {
+                    this.setCache(groupIds, duration, date, answer, excludeTitles)
+                }
+                return answer
             } finally {
                 this.loading = false
             }
@@ -136,6 +167,12 @@ export const useEventsStore = defineStore('events', {
          * responses.
          */
         async fetchTeacherWeekEvents(teacherId: string, date: Date): Promise<Event[] | null> {
+            const answer = await this.fetchTeacherWeekAnswer(teacherId, date)
+            return answer.answeredAt === null ? null : answer.events
+        },
+
+        /** `fetchTeacherWeekEvents`, with when the server answered. */
+        async fetchTeacherWeekAnswer(teacherId: string, date: Date): Promise<WeekAnswer> {
             const monday = mondayOfWeek(date)
             const nextMonday = addParisDays(monday, 7)
             const res = await backend.api.teachers[':id'].events.$get({
@@ -143,7 +180,10 @@ export const useEventsStore = defineStore('events', {
                 query: { from: monday.toISOString(), to: nextMonday.toISOString() },
             })
             const body = await res.json()
-            return 'data' in body ? (body.data ?? []).map(enhanceEvent) : null
+            return {
+                events: 'data' in body ? (body.data ?? []).map(enhanceEvent) : [],
+                ...origin(res),
+            }
         },
 
         /** The room twin of `fetchTeacherWeekEvents`, `null` for an unknown room. */
@@ -190,24 +230,6 @@ export const useEventsStore = defineStore('events', {
             if (!res.ok) return null
             const body = await res.json()
             return 'id' in body ? enhanceEvent(body) : null
-        },
-
-        async fetchUpcoming(
-            groupIds: string[],
-            limit = 5,
-            excludeTitles: string[] = [],
-        ): Promise<Event[]> {
-            // The api applies the limit after filtering, so this really is the
-            // user's next `limit` events rather than everyone's.
-            const res = await backend.api.events.upcoming.$get({
-                query: {
-                    limit,
-                    ...(groupIds.length > 0 ? { groupIds: groupIds.join(',') } : {}),
-                    ...excludeQuery(excludeTitles),
-                },
-            })
-            const body = await res.json()
-            return (body.data ?? []).map(enhanceEvent)
         },
 
         /**

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
+import { VitePWA } from 'vite-plugin-pwa'
 import { execSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { PAGES } from './src/lib/pages.js'
@@ -63,7 +64,28 @@ function writeCrawlerFiles(outDir: string) {
 const SSR_BUNDLE_MODE = 'ssr-bundle'
 
 export default defineConfig(({ mode }) => ({
-    plugins: [vue(), vuetify({ autoImport: true })],
+    plugins: [
+        vue(),
+        vuetify({ autoImport: true }),
+        // The service worker (sw/sw.ts, built to /sw.js): offline planning and
+        // course reminders. Our own worker, Workbox only lists the files to
+        // precache. Not in the api's render bundle.
+        mode !== SSR_BUNDLE_MODE &&
+            VitePWA({
+                strategies: 'injectManifest',
+                srcDir: 'sw',
+                filename: 'sw.ts',
+                // Registered by lib/service-worker.ts; the manifest is public/site.webmanifest.
+                injectRegister: false,
+                manifest: false,
+                injectManifest: {
+                    // Only the hashed build output. Pages are fetched network first
+                    // (see sw.ts), never precached: nginx rewrites them at boot.
+                    globPatterns: ['assets/**/*.{js,css,woff2,svg,png}'],
+                    maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+                },
+            }),
+    ],
     // Vuetify ships its component CSS as .css imports, which Node cannot load
     // when it is left external to the SSG render, so bundle it instead.
     ssr: { noExternal: mode === SSR_BUNDLE_MODE ? true : ['vuetify'] },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { mdiAccountTie } from '@mdi/js'
 import {
     fetchTeacherChoices,
     loadNotListed,
@@ -92,7 +93,7 @@ function notInList() {
                     :items="teachers"
                     :loading="loadingTeachers"
                     label="Votre nom"
-                    prepend-inner-icon="mdi-account-tie"
+                    :prepend-inner-icon="mdiAccountTie"
                     variant="outlined"
                     density="comfortable"
                     hide-details

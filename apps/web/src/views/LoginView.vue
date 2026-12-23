@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { mdiLogin, mdiSchool } from '@mdi/js'
+import { siDiscord } from 'simple-icons'
 import { API_URL } from '../lib/api-url'
 import { SITE_URL } from '../lib/seo.js'
+import { useAuthStore } from '../stores/auth.js'
 import { useProvidersStore } from '../stores/providers.js'
 
 const route = useRoute()
 const error = route.query.error as string | undefined
 const providers = useProvidersStore()
+const auth = useAuthStore()
 
 // Icon and colour are a design choice, not configuration; only the name a
 // deployment calls its directory by comes from the api.
 const STYLES: Record<string, { color: string; icon: string; variant?: 'tonal' }> = {
-    discord: { color: 'indigo', icon: 'fa:fab fa-discord' },
-    iut: { color: 'primary', icon: 'mdi-school', variant: 'tonal' },
+    discord: { color: 'indigo', icon: siDiscord.path },
+    iut: { color: 'primary', icon: mdiSchool, variant: 'tonal' },
 }
 
 // The server has no window; the configured origin is what the browser will be on.
@@ -23,7 +27,7 @@ const callbackUri = encodeURIComponent(origin + '/auth/callback')
 const buttons = computed(() =>
     providers.providers.map((p) => ({
         ...p,
-        ...(STYLES[p.id] ?? { color: 'primary', icon: 'mdi-login' }),
+        ...(STYLES[p.id] ?? { color: 'primary', icon: mdiLogin }),
         title:
             p.id === 'discord'
                 ? `Connexion avec ${p.label}`
@@ -58,6 +62,14 @@ const errorMessages = computed<Record<string, string>>(() => {
                 Connectez-vous pour accéder à votre emploi du temps
             </v-card-subtitle>
             <v-card-text class="pa-6">
+                <v-alert
+                    v-if="auth.sessionExpired && !error"
+                    type="info"
+                    variant="tonal"
+                    class="mb-4"
+                >
+                    Votre session a expiré, reconnectez-vous.
+                </v-alert>
                 <v-alert v-if="error" type="error" variant="tonal" class="mb-4">
                     {{ errorMessages[error] ?? 'Une erreur est survenue.' }}
                 </v-alert>

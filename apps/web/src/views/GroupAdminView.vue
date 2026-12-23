@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import {
+    mdiClose,
+    mdiDeleteOutline,
+    mdiEyeOffOutline,
+    mdiMagnify,
+    mdiPencilOutline,
+    mdiPlus,
+} from '@mdi/js'
 import { backend } from '../lib/api.js'
 import { groupLabel } from '../lib/group-label.js'
 import type { Group, GroupRef } from '../lib/types.js'
@@ -161,7 +169,7 @@ async function removeParent(parent: GroupRef) {
             <v-col cols="12" md="6">
                 <v-text-field
                     v-model="search"
-                    prepend-inner-icon="mdi-magnify"
+                    :prepend-inner-icon="mdiMagnify"
                     label="Rechercher un groupe"
                     variant="outlined"
                     density="compact"
@@ -176,7 +184,7 @@ async function removeParent(parent: GroupRef) {
             >
                 <span>{{ groupsStore.allGroups.length }} groupes au total</span>
                 <v-btn
-                    prepend-icon="mdi-plus"
+                    :prepend-icon="mdiPlus"
                     variant="tonal"
                     size="small"
                     color="primary"
@@ -198,7 +206,7 @@ async function removeParent(parent: GroupRef) {
                             >({{ group.internalName }})</span
                         >
                         <v-chip v-if="group.hidden" size="x-small" class="ml-2" variant="tonal">
-                            <v-icon icon="mdi-eye-off-outline" start size="x-small" />Masqué
+                            <v-icon :icon="mdiEyeOffOutline" start size="x-small" />Masqué
                         </v-chip>
                     </v-list-item-title>
                     <v-list-item-subtitle>
@@ -216,7 +224,7 @@ async function removeParent(parent: GroupRef) {
                         <span v-else class="text-caption text-medium-emphasis">Groupe racine</span>
                     </v-list-item-subtitle>
                     <template #append>
-                        <v-icon icon="mdi-pencil-outline" size="small" color="medium-emphasis" />
+                        <v-icon :icon="mdiPencilOutline" size="small" color="medium-emphasis" />
                     </template>
                 </v-list-item>
             </template>
@@ -271,7 +279,7 @@ async function removeParent(parent: GroupRef) {
                 <v-card-title class="text-h6 pt-4 px-4">
                     {{ dialogGroup.internalName }}
                     <v-btn
-                        icon="mdi-close"
+                        :icon="mdiClose"
                         variant="text"
                         size="small"
                         class="float-right"
@@ -318,7 +326,7 @@ async function removeParent(parent: GroupRef) {
                             color="error"
                             variant="text"
                             size="small"
-                            prepend-icon="mdi-delete-outline"
+                            :prepend-icon="mdiDeleteOutline"
                             @click="deleteGroup(false)"
                             >Supprimer</v-btn
                         >

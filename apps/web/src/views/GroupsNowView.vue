@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { mdiAccountTie, mdiClockOutline, mdiMagnify, mdiMapMarker } from '@mdi/js'
 import { useEventsStore } from '../stores/events.js'
 import { useGroupsStore } from '../stores/groups.js'
 import type { Event, Group } from '../lib/types.js'
@@ -74,7 +75,7 @@ const board = computed<GroupNow[]>(() => {
             <v-col cols="12" md="6" class="d-flex ga-2 align-center flex-wrap">
                 <v-text-field
                     v-model="search"
-                    prepend-inner-icon="mdi-magnify"
+                    :prepend-inner-icon="mdiMagnify"
                     label="Rechercher un groupe"
                     variant="outlined"
                     density="compact"
@@ -105,15 +106,15 @@ const board = computed<GroupNow[]>(() => {
                         <div v-for="event in current" :key="event.id" class="mb-2">
                             <div class="font-weight-bold text-truncate">{{ event.title }}</div>
                             <div class="d-flex align-center">
-                                <v-icon size="16" class="mr-1">mdi-clock-outline</v-icon>
+                                <v-icon size="16" class="mr-1">{{ mdiClockOutline }}</v-icon>
                                 {{ formatTime(event.start) }} - {{ formatTime(event.end) }}
                             </div>
                             <div v-if="event.rooms.length" class="d-flex align-center">
-                                <v-icon size="16" class="mr-1">mdi-map-marker</v-icon>
+                                <v-icon size="16" class="mr-1">{{ mdiMapMarker }}</v-icon>
                                 {{ event.rooms.map((r) => r.name).join(', ') }}
                             </div>
                             <div v-if="event.teachers.length" class="d-flex align-center">
-                                <v-icon size="16" class="mr-1">mdi-account-tie</v-icon>
+                                <v-icon size="16" class="mr-1">{{ mdiAccountTie }}</v-icon>
                                 {{
                                     event.teachers
                                         .map((t) => `${t.firstName} ${t.lastName}`)

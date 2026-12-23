@@ -1,7 +1,15 @@
 <script setup lang="ts">
+import {
+    mdiAccountGroup,
+    mdiCalendarRemove,
+    mdiCheckCircle,
+    mdiClockOutline,
+    mdiSchool,
+} from '@mdi/js'
 import { groupLabel } from '../lib/group-label.js'
 import type { Assignment } from '../lib/types.js'
 import { formatDueRelative } from '../lib/date.js'
+import { PLANNING_TZ } from '@studysuite/shared/time'
 
 defineProps<{
     assignment: Assignment
@@ -21,7 +29,11 @@ function dueColor(iso: string) {
 }
 
 function formatAbsolute(iso: string) {
-    return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+    return new Date(iso).toLocaleString('fr-FR', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+        timeZone: PLANNING_TZ,
+    })
 }
 </script>
 
@@ -49,19 +61,14 @@ function formatAbsolute(iso: string) {
         </v-list-item-title>
 
         <v-list-item-subtitle class="d-flex flex-wrap align-center ga-1 mt-1">
-            <v-chip
-                v-if="assignment.subject"
-                size="x-small"
-                variant="tonal"
-                color="primary"
-            >
+            <v-chip v-if="assignment.subject" size="x-small" variant="tonal" color="primary">
                 {{ assignment.subject }}
             </v-chip>
             <v-chip
                 size="x-small"
                 :color="dueColor(assignment.dueDate)"
                 variant="tonal"
-                prepend-icon="mdi-clock-outline"
+                :prepend-icon="mdiClockOutline"
             >
                 {{ formatDueRelative(assignment.dueDate) }}
                 <v-tooltip activator="parent" location="top">
@@ -73,11 +80,11 @@ function formatAbsolute(iso: string) {
                 size="x-small"
                 color="warning"
                 variant="tonal"
-                prepend-icon="mdi-calendar-remove"
+                :prepend-icon="mdiCalendarRemove"
             >
                 Cours retiré
             </v-chip>
-            <v-chip size="x-small" variant="tonal" prepend-icon="mdi-account-group">
+            <v-chip size="x-small" variant="tonal" :prepend-icon="mdiAccountGroup">
                 {{ groupLabel(assignment.studentGroup) }}
             </v-chip>
             <v-chip
@@ -85,7 +92,7 @@ function formatAbsolute(iso: string) {
                 size="x-small"
                 variant="flat"
                 color="teal-darken-2"
-                prepend-icon="mdi-school"
+                :prepend-icon="mdiSchool"
             >
                 Prof
             </v-chip>
@@ -93,7 +100,7 @@ function formatAbsolute(iso: string) {
 
         <template v-if="!compact" #append>
             <div class="text-caption text-medium-emphasis d-flex align-center ga-1 ml-2">
-                <v-icon size="14">mdi-check-circle</v-icon>
+                <v-icon size="14">{{ mdiCheckCircle }}</v-icon>
                 {{ assignment.completionCount }}
             </div>
         </template>

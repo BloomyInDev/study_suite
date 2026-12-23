@@ -85,3 +85,22 @@ export function courseProgress(
         .filter((p) => p.total >= MIN_SESSIONS)
         .sort((a, b) => stage(a) - stage(b) || a.title.localeCompare(b.title, 'fr'))
 }
+
+/**
+ * The sessions of one course still ahead, the one under way included, soonest
+ * first. Matched on the exact title, like the progress bars.
+ */
+export function upcomingSessions(events: Event[], title: string, now: Date): Event[] {
+    return events
+        .filter((e) => e.title === title && e.end > now)
+        .sort((a, b) => a.start.getTime() - b.start.getTime())
+}
+
+/** `1h30`, `2h`, `45 min`. */
+export function formatDuration(start: Date, end: Date): string {
+    const minutes = Math.round((end.getTime() - start.getTime()) / 60_000)
+    const h = Math.floor(minutes / 60)
+    const m = minutes % 60
+    if (h === 0) return `${m} min`
+    return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`
+}

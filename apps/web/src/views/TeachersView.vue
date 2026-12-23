@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { mdiMagnify } from '@mdi/js'
 import { backend } from '../lib/api.js'
 import type { Teacher, TeacherWithDetails } from '../lib/types.js'
 import { enhanceEvent } from '../lib/types.js'
@@ -54,7 +55,7 @@ async function openTeacher(teacher: Teacher) {
             <v-col cols="12" md="6">
                 <v-text-field
                     v-model="search"
-                    prepend-inner-icon="mdi-magnify"
+                    :prepend-inner-icon="mdiMagnify"
                     label="Rechercher un enseignant"
                     variant="outlined"
                     density="compact"

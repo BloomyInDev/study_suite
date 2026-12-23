@@ -1,0 +1,56 @@
+name: Checks
+
+on:
+    pull_request:
+    # build.yaml runs these before it builds an image.
+    workflow_call:
+
+concurrency:
+    group: checks-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    # Side by side, so a deploy waits for the slowest one and not for the sum.
+    check:
+        name: ${{ matrix.name }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: lint and test
+                      # The tests must pass under any timezone (AGENTS.md, Time).
+                      run: |
+                          pnpm lint
+                          TZ=UTC pnpm test
+                          TZ=Europe/Paris pnpm test
+                          pnpm -F @studysuite/db exec drizzle-kit check
+                    - name: typecheck
+                      run: pnpm typecheck
+                    - name: web build
+                      run: |
+                          pnpm -F @studysuite/web build
+                          pnpm -F @studysuite/web build:ssr
+        steps:
+            - uses: actions/checkout@v7
+
+            # The version comes from `packageManager` in package.json.
+            - uses: pnpm/action-setup@v6
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+
+            # Pull requests only: a missing space must not hold back a hotfix.
+            - name: format
+              if: github.event_name == 'pull_request' && matrix.name == 'lint and test'
+              run: pnpm format:check
+
+            - name: ${{ matrix.name }}
+              run: ${{ matrix.run }}

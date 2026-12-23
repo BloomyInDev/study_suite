@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { API_URL } from './api-url'
-import { authHeaders } from './auth-headers.js'
+import { authFetch } from './auth-fetch.js'
 import type { Group } from './types.js'
 import type { AuthUser } from '../stores/auth.js'
 
@@ -11,9 +11,9 @@ import type { AuthUser } from '../stores/auth.js'
 
 /** Saves the class in use. Returns the updated profile. */
 export async function saveMyStudentGroup(studentGroupId: string): Promise<AuthUser> {
-    const res = await fetch(`${API_URL}/api/auth/me/student-group`, {
+    const res = await authFetch(`${API_URL}/api/auth/me/student-group`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ studentGroupId }),
     })
     if (!res.ok) throw new Error(`PATCH /api/auth/me/student-group answered ${res.status}`)

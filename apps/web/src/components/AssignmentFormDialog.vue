@@ -1,13 +1,24 @@
 <script setup lang="ts">
 import { groupLabel } from '../lib/group-label.js'
 import { API_URL } from '../lib/api-url'
+import { authFetch } from '../lib/auth-fetch.js'
 import { computed, ref, watch } from 'vue'
+import { mdiCalendarClock, mdiClose, mdiDelete, mdiSchool, mdiSkipNext } from '@mdi/js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useNotificationsStore } from '../stores/notifications.js'
 import { useEventsStore } from '../stores/events.js'
-import { authHeaders } from '../lib/auth-headers.js'
 import type { Assignment, Event } from '../lib/types.js'
-import { addParisDays, formatShortDay, formatTime, parisDayStart } from '../lib/date.js'
+import {
+    addParisDays,
+    formatShortDay,
+    formatTime,
+    parisDate,
+    parisDayStart,
+    parisParts,
+    parseInstant,
+    toDatetimeLocal,
+} from '../lib/date.js'
+import { PLANNING_TZ } from '@studysuite/shared/time'
 import { fetchCourseTitles } from '../lib/course-titles.js'
 
 const props = defineProps<{
@@ -88,9 +99,8 @@ watch(
         } else {
             dueMode.value = 'date'
             const defaultGroup = groups.selectedGroups[0]?.id ?? groups.allGroups[0]?.id ?? ''
-            const tomorrow = new Date()
-            tomorrow.setDate(tomorrow.getDate() + 1)
-            tomorrow.setHours(23, 59, 0, 0)
+            const { year, month, day } = parisParts(new Date())
+            const tomorrow = parisDate(year, month, day + 1, 23, 59)
             form.value = {
                 title: '',
                 subject: '',
@@ -142,7 +152,7 @@ const groupItems = computed(() => {
 })
 
 async function loadWritableGroups() {
-    const res = await fetch(`${API_URL}/api/assignments/groups`, { headers: authHeaders() })
+    const res = await authFetch(`${API_URL}/api/assignments/groups`)
     if (!res.ok) return
     writable.value = ((await res.json()) as { data: { all: boolean; groupIds: string[] } }).data
     // A new assignment opens on a group the account may actually write to.
@@ -264,17 +274,14 @@ watch(dueMode, (mode) => {
     if (mode === 'date') form.value.eventId = null
 })
 
-function toDatetimeLocal(d: Date) {
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
 /** The chosen course's start, as a real instant, for the picker's hint. */
 function formatDueAbsolute(datetimeLocal: string) {
-    if (!datetimeLocal) return ''
-    return new Date(datetimeLocal).toLocaleString('fr-FR', {
+    const due = parseInstant(datetimeLocal)
+    if (!due) return ''
+    return due.toLocaleString('fr-FR', {
         dateStyle: 'full',
         timeStyle: 'short',
+        timeZone: PLANNING_TZ,
     })
 }
 
@@ -283,11 +290,13 @@ async function save() {
     if (dueMode.value === 'event' && !form.value.eventId) return
     saving.value = true
     try {
+        const due = parseInstant(form.value.dueDate)
+        if (!due) throw new Error('invalid due date')
         const payload = {
             title: form.value.title.trim(),
             subject: form.value.subject.trim() || undefined,
             description: form.value.description || undefined,
-            dueDate: new Date(form.value.dueDate).toISOString(),
+            dueDate: due.toISOString(),
             studentGroupId: form.value.studentGroupId,
             // `null` clears the link on an edit; the create schema takes no
             // null, so a new assignment simply omits it.
@@ -296,9 +305,9 @@ async function save() {
         const url = isEditing.value
             ? `${API_URL}/api/assignments/${props.editing!.id}`
             : `${API_URL}/api/assignments`
-        const res = await fetch(url, {
+        const res = await authFetch(url, {
             method: isEditing.value ? 'PATCH' : 'POST',
-            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         })
         if (!res.ok) throw new Error('save failed')
@@ -317,9 +326,8 @@ async function deleteAssignment() {
     if (!props.editing) return
     deleting.value = true
     try {
-        const res = await fetch(`${API_URL}/api/assignments/${props.editing.id}`, {
+        const res = await authFetch(`${API_URL}/api/assignments/${props.editing.id}`, {
             method: 'DELETE',
-            headers: authHeaders(),
         })
         if (!res.ok) throw new Error('delete failed')
         emit('deleted', props.editing.id)
@@ -340,7 +348,7 @@ async function deleteAssignment() {
             <v-card-title class="pt-4 px-4 d-flex align-center">
                 {{ dialogTitle }}
                 <v-spacer />
-                <v-btn icon="mdi-close" variant="text" size="small" @click="show = false" />
+                <v-btn :icon="mdiClose" variant="text" size="small" @click="show = false" />
             </v-card-title>
 
             <v-card-text class="pa-4">
@@ -387,10 +395,10 @@ async function deleteAssignment() {
                             variant="outlined"
                             divided
                         >
-                            <v-btn value="date" size="small" prepend-icon="mdi-calendar-clock">
+                            <v-btn value="date" size="small" :prepend-icon="mdiCalendarClock">
                                 Date
                             </v-btn>
-                            <v-btn value="event" size="small" prepend-icon="mdi-school">
+                            <v-btn value="event" size="small" :prepend-icon="mdiSchool">
                                 Cours
                             </v-btn>
                         </v-btn-toggle>
@@ -432,7 +440,7 @@ async function deleteAssignment() {
                         <v-chip
                             variant="outlined"
                             size="small"
-                            prepend-icon="mdi-skip-next"
+                            :prepend-icon="mdiSkipNext"
                             @click="onCourseSelected(nextSession.id)"
                         >
                             Pour la séance suivante · {{ formatShortDay(nextSession.start) }}
@@ -462,7 +470,7 @@ async function deleteAssignment() {
                         color="error"
                         variant="text"
                         size="small"
-                        prepend-icon="mdi-delete"
+                        :prepend-icon="mdiDelete"
                         @click="confirmDelete = true"
                     >
                         Supprimer

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { mdiAccountTie } from '@mdi/js'
 import {
     fetchTeacherChoices,
     loadNotListed,
@@ -82,7 +83,7 @@ async function save(teacherId: string | null) {
                 :items="teachers"
                 :loading="loading"
                 label="Votre nom"
-                prepend-inner-icon="mdi-account-tie"
+                :prepend-inner-icon="mdiAccountTie"
                 variant="outlined"
                 density="compact"
                 hide-details

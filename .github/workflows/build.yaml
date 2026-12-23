@@ -14,7 +14,14 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    # Nothing is published, nor staging deployed, from a commit that fails these.
+    checks:
+        uses: ./.github/workflows/checks.yaml
+        permissions:
+            contents: read
+
     build:
+        needs: checks
         runs-on: ubuntu-latest
         permissions:
             contents: read

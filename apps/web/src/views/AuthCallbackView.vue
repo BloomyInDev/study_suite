@@ -8,7 +8,6 @@ const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 
-
 onMounted(async () => {
     const token = route.query.token as string | undefined
     if (!token) {

@@ -4,6 +4,7 @@ import { groupLabel } from '../lib/group-label.js'
 import type { Event } from '../lib/types.js'
 import { formatFullDate } from '../lib/date.js'
 import { MAX_HIDDEN_COURSES } from '@studysuite/shared/hidden-courses'
+import { mdiEyeOff, mdiPlus } from '@mdi/js'
 import { CAN_HIDE_COURSES, useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useNotificationsStore } from '../stores/notifications.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
@@ -97,7 +98,7 @@ const groupAccentClass = (index: number): string => {
                                 color="primary"
                                 variant="tonal"
                                 size="small"
-                                prepend-icon="mdi-plus"
+                                :prepend-icon="mdiPlus"
                                 text="Ajouter un devoir"
                                 @click="assignments.openCreate(event)"
                             />
@@ -120,7 +121,7 @@ const groupAccentClass = (index: number): string => {
                 <v-card-actions>
                     <v-btn
                         v-if="canHide"
-                        prepend-icon="mdi-eye-off"
+                        :prepend-icon="mdiEyeOff"
                         text="Masquer ce cours"
                         @click="hideCourse(() => (isActive.value = false))"
                     />

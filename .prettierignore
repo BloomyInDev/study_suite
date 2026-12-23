@@ -1,2 +1,10 @@
 data/
 node_modules/
+
+# Generated: formatting them only makes noise in the next regeneration.
+pnpm-lock.yaml
+packages/db/migrations/
+apps/scraper-ade/resources.json
+
+# Laid out by hand.
+AGENTS.md

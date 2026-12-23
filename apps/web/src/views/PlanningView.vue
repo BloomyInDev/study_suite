@@ -3,25 +3,50 @@ import { computed, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { backend } from '../lib/api.js'
-import { useEventsStore } from '../stores/events.js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useAuthStore } from '../stores/auth.js'
 import { useNotificationsStore } from '../stores/notifications.js'
 import { CAN_HIDE_COURSES, useHiddenCoursesStore } from '../stores/hidden-courses.js'
 import { useGroupOverride } from '../lib/group-override.js'
 import { groupLabel } from '../lib/group-label.js'
-import type { Event, Teacher } from '../lib/types.js'
+import type { PlanningOwner } from '../lib/native-planning.js'
+import type { Teacher } from '../lib/types.js'
+import { useWeek } from '../lib/use-week.js'
 import WeekCalendar from '../components/WeekCalendar.vue'
 import GroupPickerDialog from '../components/GroupPickerDialog.vue'
-import { mondayOfWeek, skipSunday } from '../lib/date.js'
+import { skipSunday } from '../lib/date.js'
 import { LINKED_EVENT } from '../lib/linked-event.js'
+import { isPhone, type CalendarViewMode } from '../lib/calendar-view.js'
 import { parisDayFromKey } from '@studysuite/shared/time'
+import {
+    mdiAccountGroup,
+    mdiAccountSwitch,
+    mdiAccountTie,
+    mdiDotsVertical,
+    mdiEyeOff,
+    mdiHistory,
+    mdiLinkVariant,
+    mdiPhoneRotateLandscape,
+    mdiViewDayOutline,
+    mdiViewWeekOutline,
+} from '@mdi/js'
 
-const { mobile, width } = useDisplay()
+const { mobile, width, height } = useDisplay()
 // Below this the toolbar's buttons and the day arrows no longer share a row
-// (measured with the "N masqués" chip showing), so all but compare fold into a
-// menu: compare is the one people kept missing.
-const compactToolbar = computed(() => width.value < 640)
+// (measured with the "N masqués" chip showing), so they fold into a menu.
+// A phone keeps the overflow menu on its side too, where it is wider than 640px.
+const compactToolbar = computed(() => width.value < 640 || isPhone(width.value, height.value))
+// The overflow menu's view entries; "auto" follows the phone's orientation.
+const VIEW_MODES: { value: CalendarViewMode; title: string; subtitle?: string; icon: string }[] = [
+    {
+        value: 'auto',
+        title: 'Automatique',
+        subtitle: 'Jour en Portrait, semaine en Paysage',
+        icon: mdiPhoneRotateLandscape,
+    },
+    { value: 'day', title: 'Jour', icon: mdiViewDayOutline },
+    { value: 'week', title: 'Semaine', icon: mdiViewWeekOutline },
+]
 // Carried onto the changes page so `?group=` survives the jump.
 const route = useRoute()
 const router = useRouter()
@@ -75,7 +100,6 @@ const pickedGroupIds = computed({
     get: () => override.pickedIds.value,
     set: (ids: string[]) => override.set(ids),
 })
-const eventsStore = useEventsStore()
 const hiddenCourses = useHiddenCoursesStore()
 // Hidden courses are the student's own business: a teacher's timetable, or a
 // class looked up with `?group=`, is shown whole.
@@ -85,7 +109,6 @@ const hiddenTitles = computed(() => (ownPlanning.value ? hiddenCourses.titles : 
 const hiddenCount = computed(() => (ownPlanning.value ? hiddenCourses.titles.length : 0))
 const changesLink = computed(() => ({ path: '/planning/changes', query: route.query }))
 provide(CAN_HIDE_COURSES, ownPlanning)
-const events = ref<Event[]>([])
 // `?date=YYYY-MM-DD` opens on that Paris day and `?event=<id>` opens that
 // course's dialog once its week is drawn: where the Android app's course pill
 // lands. Both are read once, then dropped from the url (see onMounted) so the
@@ -104,53 +127,28 @@ onMounted(() => {
     delete query.event
     void router.replace({ path: route.path, query })
 })
-const loading = ref(false)
 
-// Switching between a teacher and a group, or paging faster than the api
-// answers, would otherwise let an older response land last.
-let requestId = 0
-
-watch(
-    [teacherId, () => override.groupIds.value, date, () => hiddenTitles.value.join('\n')],
-    async (
-        [newTeacherId, newGroupIds, newDate, newHidden],
-        [oldTeacherId, oldGroupIds, oldDate, oldHidden],
-    ) => {
-        if (import.meta.env.SSR) return
-        // Paging within a week shows the same events; a teacher or group change never does.
-        const sameWeek =
-            oldDate !== undefined &&
-            mondayOfWeek(newDate as Date).getTime() === mondayOfWeek(oldDate as Date).getTime()
-        const sameTeacher = newTeacherId === oldTeacherId
-        const sameGroups =
-            oldGroupIds !== undefined &&
-            oldGroupIds.length === newGroupIds.length &&
-            newGroupIds.every((id) => oldGroupIds.includes(id))
-        const sameHidden = newHidden === oldHidden
-        if (sameWeek && sameTeacher && sameHidden && (newTeacherId !== null || sameGroups)) return
-
-        const token = ++requestId
-        if (newTeacherId === null && newGroupIds.length === 0) {
-            events.value = []
-            loading.value = false
-            return
-        }
-        loading.value = true
-        try {
-            const fetched = newTeacherId
-                ? await eventsStore.fetchTeacherWeekEvents(newTeacherId, newDate as Date)
-                : await eventsStore.fetchWeekEvents(
-                      mondayOfWeek(newDate as Date),
-                      newGroupIds as string[],
-                      hiddenTitles.value,
-                  )
-            if (token !== requestId) return
-            events.value = fetched ?? []
-        } finally {
-            if (token === requestId) loading.value = false
-        }
-    },
-    { immediate: true, deep: true },
+/** Whose timetable the Android app may hold, when the page shows the account's own. */
+const nativeOwner = computed<PlanningOwner | null>(() => {
+    if (teacherId.value) return isOwnTimetable.value ? { teacherId: teacherId.value } : null
+    // Any `?group=`, as the override only resolves once the groups have loaded.
+    if (route.query.group || !groups.accountGroupId) return null
+    return { groupId: groups.accountGroupId }
+})
+const { week, loading } = useWeek({
+    teacherId: () => teacherId.value,
+    groupIds: () => override.groupIds.value,
+    date: () => date.value,
+    hiddenTitles: () => hiddenTitles.value,
+    owner: () => nativeOwner.value,
+})
+const events = computed(() => week.value?.events ?? [])
+// Two picked groups or more each keep a lane of the grid, so their courses
+// do not mix. The account's own groups are one timetable and share it.
+const lanes = computed(() =>
+    !teacherId.value && override.matched.value.length > 1
+        ? override.matched.value.map((g) => new Set(groups.withAncestors([g.id])))
+        : undefined,
 )
 
 const notifications = useNotificationsStore()
@@ -192,7 +190,7 @@ async function copyLink() {
             variant="tonal"
             density="compact"
             class="mb-4"
-            icon="mdi-account-tie"
+            :icon="mdiAccountTie"
         >
             <div class="d-flex align-center ga-2 flex-wrap">
                 <span>
@@ -223,7 +221,7 @@ async function copyLink() {
             variant="tonal"
             density="compact"
             class="mb-4"
-            icon="mdi-account-switch"
+            :icon="mdiAccountSwitch"
         >
             <div class="d-flex align-center ga-2 flex-wrap">
                 <span>
@@ -252,7 +250,7 @@ async function copyLink() {
             variant="tonal"
             density="compact"
             class="mb-4"
-            icon="mdi-account-group"
+            :icon="mdiAccountGroup"
         >
             <div class="d-flex align-center ga-2 flex-wrap">
                 <span>Choisis tes groupes pour voir ton emploi du temps.</span>
@@ -262,7 +260,13 @@ async function copyLink() {
                 </v-btn>
             </div>
         </v-alert>
-        <WeekCalendar v-model="date" :events="events" :loading="loading">
+        <WeekCalendar
+            v-model="date"
+            :events="events"
+            :loading="loading"
+            :lanes="lanes"
+            :view-toggle="false"
+        >
             <template #prepend>
                 <v-autocomplete
                     v-if="!teacherId || isOwnTimetable"
@@ -281,12 +285,24 @@ async function copyLink() {
                     style="max-width: 350px"
                 />
             </template>
-            <template #append>
+            <template #append="{ mode, setMode }">
                 <template v-if="!compactToolbar">
+                    <v-btn-toggle
+                        :model-value="mode"
+                        mandatory
+                        density="compact"
+                        variant="outlined"
+                        divided
+                        @update:model-value="setMode"
+                    >
+                        <v-btn value="auto" text="Auto" />
+                        <v-btn value="day" text="Jour" />
+                        <v-btn value="week" text="Semaine" />
+                    </v-btn-toggle>
                     <v-chip
                         v-if="hiddenCount > 0"
                         to="/profile"
-                        prepend-icon="mdi-eye-off"
+                        :prepend-icon="mdiEyeOff"
                         variant="tonal"
                         :size="mobile ? 'small' : undefined"
                     >
@@ -298,7 +314,7 @@ async function copyLink() {
                                 v-bind="props"
                                 variant="tonal"
                                 :to="changesLink"
-                                icon="mdi-history"
+                                :icon="mdiHistory"
                                 :size="mobile ? 'small' : undefined"
                             />
                         </template>
@@ -308,7 +324,7 @@ async function copyLink() {
                             <v-btn
                                 v-bind="props"
                                 variant="tonal"
-                                icon="mdi-link-variant"
+                                :icon="mdiLinkVariant"
                                 :size="mobile ? 'small' : undefined"
                                 :disabled="!sharePath"
                                 @click="copyLink"
@@ -316,39 +332,37 @@ async function copyLink() {
                         </template>
                     </v-tooltip>
                 </template>
-                <!-- Labelled wherever it fits: an icon alone went unnoticed. -->
-                <v-tooltip text="Comparer" location="start" :disabled="!compactToolbar">
-                    <template #activator="{ props }">
-                        <v-btn
-                            v-bind="props"
-                            variant="tonal"
-                            to="/planning/compare"
-                            :icon="compactToolbar ? 'mdi-calendar-multiple' : undefined"
-                            :prepend-icon="compactToolbar ? undefined : 'mdi-calendar-multiple'"
-                            :text="compactToolbar ? undefined : 'Comparer'"
-                            :size="mobile ? 'small' : undefined"
-                        />
-                    </template>
-                </v-tooltip>
                 <v-menu v-if="compactToolbar" location="bottom end">
                     <template #activator="{ props }">
                         <v-btn
                             v-bind="props"
                             variant="tonal"
-                            icon="mdi-dots-vertical"
+                            :icon="mdiDotsVertical"
                             aria-label="Plus d'actions"
                             :size="mobile ? 'small' : undefined"
                         />
                     </template>
                     <v-list density="compact">
+                        <v-list-subheader title="Affichage" />
+                        <v-list-item
+                            v-for="m in VIEW_MODES"
+                            :key="m.value"
+                            :prepend-icon="m.icon"
+                            :title="m.title"
+                            :subtitle="m.subtitle"
+                            color="primary"
+                            :active="mode === m.value"
+                            @click="setMode(m.value)"
+                        />
+                        <v-divider class="my-1" />
                         <v-list-item
                             v-if="!teacherId"
                             :to="changesLink"
-                            prepend-icon="mdi-history"
+                            :prepend-icon="mdiHistory"
                             title="Changements récents"
                         />
                         <v-list-item
-                            prepend-icon="mdi-link-variant"
+                            :prepend-icon="mdiLinkVariant"
                             title="Copier le lien"
                             :disabled="!sharePath"
                             @click="copyLink"
@@ -356,7 +370,7 @@ async function copyLink() {
                         <v-list-item
                             v-if="hiddenCount > 0"
                             to="/profile"
-                            prepend-icon="mdi-eye-off"
+                            :prepend-icon="mdiEyeOff"
                             :title="`${hiddenCount} cours masqué${hiddenCount > 1 ? 's' : ''}`"
                         />
                     </v-list>

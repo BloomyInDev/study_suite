@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useDisplay } from 'vuetify'
+import { mdiCalendarToday, mdiCalendarWeek, mdiChevronLeft, mdiChevronRight } from '@mdi/js'
 import type { Event } from '../lib/types.js'
 import CalendarEvent from './CalendarEvent.vue'
 import CurrentTimeLine from './CurrentTimeLine.vue'
@@ -11,8 +12,11 @@ import {
     skipSunday,
     toCalendarLocalDate,
     weekdayFormat,
+    weekdayShortFormat,
 } from '../lib/date.js'
+import { useCalendarView, type CalendarView } from '../lib/calendar-view.js'
 import { useNow } from '../lib/use-now.js'
+import { laneOverlapMode } from '../lib/group-lanes.js'
 
 const props = withDefaults(
     defineProps<{
@@ -22,14 +26,39 @@ const props = withDefaults(
         keyboardNav?: boolean
         height?: number | string
         minHeight?: number | string
+        /**
+         * The day/week toggle next to the arrows. Off when the parent draws its
+         * own switch with the `append` slot's `mode` and `setMode`.
+         */
+        viewToggle?: boolean
+        /**
+         * Several groups' plannings side by side: one set of group ids per lane,
+         * each a picked group and its ancestors. See `lib/group-lanes.ts`.
+         */
+        lanes?: ReadonlySet<string>[]
     }>(),
-    { loading: false, keyboardNav: true, height: undefined, minHeight: 400 },
+    {
+        loading: false,
+        keyboardNav: true,
+        height: undefined,
+        minHeight: 400,
+        viewToggle: true,
+        lanes: undefined,
+    },
 )
 
 const date = defineModel<Date>({ required: true })
 
-const { mobile } = useDisplay()
+// Not `height`: the template would read it in place of the prop of that name.
+const { mobile, width, height: screenHeight } = useDisplay()
 const now = useNow()
+const { view, mode, setMode } = useCalendarView(width, screenHeight)
+const showWeek = computed(() => view.value === 'week')
+const viewModel = computed<CalendarView>({ get: () => view.value, set: setMode })
+// Six columns under ~960px leave no room for "mercredi".
+const weekdayFmt = computed(() =>
+    showWeek.value && width.value < 960 ? weekdayShortFormat : weekdayFormat,
+)
 
 // A Sunday renders as Mon–Sat of the ended week plus the next Monday, and pages
 // a week away from what the parent fetches (see `skipSunday`). Snap whatever
@@ -59,8 +88,12 @@ const calendarEvents = computed(() =>
     })),
 )
 
-const previous = () => previousDay(date, mobile.value ? 1 : 7)
-const next = () => nextDay(date, mobile.value ? 1 : 7)
+const overlapMode = computed(() =>
+    props.lanes && props.lanes.length > 1 ? laneOverlapMode(props.lanes) : 'column',
+)
+
+const previous = () => previousDay(date, showWeek.value ? 7 : 1)
+const next = () => nextDay(date, showWeek.value ? 7 : 1)
 const formatInterval = (ts: { hour: number }) => `${ts.hour}:00`
 
 const onKeydown = (e: KeyboardEvent) => {
@@ -76,15 +109,17 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
 <template>
     <v-row align="center" class="mb-4">
-        <v-col cols="12" md="4" class="d-flex align-center">
+        <!-- Equal growing sides keep the arrows centred while leaving the actions
+             room for a labelled day/week switch: thirds clipped it at 1280px. -->
+        <v-col cols="12" lg class="d-flex align-center">
             <slot name="prepend" />
         </v-col>
-        <v-col md="4" class="d-flex justify-start justify-md-center align-center">
+        <v-col lg="auto" class="d-flex justify-start justify-lg-center align-center">
             <v-btn
                 variant="text"
                 :size="mobile ? 'small' : undefined"
                 @click="previous"
-                icon="mdi-chevron-left"
+                :icon="mdiChevronLeft"
             />
             <v-btn
                 variant="outlined"
@@ -98,11 +133,23 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 variant="text"
                 :size="mobile ? 'small' : undefined"
                 @click="next"
-                icon="mdi-chevron-right"
+                :icon="mdiChevronRight"
             />
+            <v-btn-toggle
+                v-if="viewToggle"
+                v-model="viewModel"
+                mandatory
+                density="compact"
+                variant="outlined"
+                divided
+                class="ml-2"
+            >
+                <v-btn value="day" :icon="mdiCalendarToday" aria-label="Jour" title="Jour" />
+                <v-btn value="week" :icon="mdiCalendarWeek" aria-label="Semaine" title="Semaine" />
+            </v-btn-toggle>
         </v-col>
-        <v-col cols="auto" md="4" class="d-flex justify-end align-center ga-2">
-            <slot name="append" />
+        <v-col cols="auto" lg class="d-flex justify-end align-center ga-2">
+            <slot name="append" :mode="mode" :set-mode="setMode" />
         </v-col>
     </v-row>
     <v-sheet class="position-relative d-flex flex-column" :height="height" :min-height="minHeight">
@@ -112,14 +159,14 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
             :events="calendarEvents"
             :model-value="calendarDate"
             color="primary"
-            :type="mobile ? 'day' : 'week'"
-            :weekday-format="weekdayFormat"
+            :type="view"
+            :weekday-format="weekdayFmt"
             :day-format="dayFormat"
             :weekdays="[1, 2, 3, 4, 5, 6]"
             :interval-format="formatInterval"
             :first-interval="7"
             :interval-count="13"
-            event-overlap-mode="column"
+            :event-overlap-mode="overlapMode"
         >
             <template #event="{ event }">
                 <CalendarEvent :event="event" />

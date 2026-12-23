@@ -3,16 +3,20 @@ import {
     PLANNING_TZ,
     addParisDays,
     parisDayKey,
+    parisDayStart,
     parisParts,
     parisWeekStart,
+    toParisOffsetIso,
 } from '@studysuite/shared/time'
 
 export {
     addParisDays,
+    parisDate,
     parisDayEnd,
     parisDayStart,
     parisParts,
     parisWeekStart,
+    parseInstant,
 } from '@studysuite/shared/time'
 
 export const formatTime = (date: Date): string =>
@@ -72,6 +76,36 @@ export const formatTimeUntil = (
         .replace(',', ' à')
 }
 
+/** `aujourd'hui`, `demain`, `dans 6 jours`, counted in Paris days. */
+export const formatDaysUntil = (target: Date, from: Date = new Date()): string => {
+    // Rounded: a day across a DST change lasts 23 or 25 hours.
+    const days = Math.round(
+        (parisDayStart(target).getTime() - parisDayStart(from).getTime()) / 86_400_000,
+    )
+    if (days <= 0) return "aujourd'hui"
+    return days === 1 ? 'demain' : `dans ${days} jours`
+}
+
+/** `jeudi 3 décembre` */
+export const formatLongDay = (date: Date): string =>
+    date.toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: PLANNING_TZ,
+    })
+
+/** The parts of a date tile: `jeu`, `3`, `déc`. */
+export const dayTileParts = (date: Date): { weekday: string; day: string; month: string } => {
+    const part = (o: Intl.DateTimeFormatOptions) =>
+        date.toLocaleDateString('fr-FR', { ...o, timeZone: PLANNING_TZ }).replace('.', '')
+    return {
+        weekday: part({ weekday: 'short' }),
+        day: part({ day: 'numeric' }),
+        month: part({ month: 'short' }),
+    }
+}
+
 export const formatDueRelative = (iso: string, from: Date = new Date()): string => {
     const target = new Date(iso)
     const diffMs = target.getTime() - from.getTime()
@@ -106,6 +140,12 @@ export const toCalendarLocalDate = (date: Date): Date => {
     return new Date(year, month - 1, day, hour, minute, second)
 }
 
+/**
+ * `2026-09-07T08:00`, the Paris reading a `datetime-local` input takes. It names
+ * no offset, so read it back with `parseInstant`, never `new Date()`.
+ */
+export const toDatetimeLocal = (date: Date): string => toParisOffsetIso(date).slice(0, 16)
+
 export const mondayOfWeek = (date: Date): Date => parisWeekStart(date)
 
 export const toIsoDateString = (date: Date): string => parisDayKey(date)
@@ -118,6 +158,10 @@ export const weekdayFormat = (timestamp: { date: string }): string =>
 /** `08/12`: the grid's day button, so the month shows next to the day. */
 export const dayFormat = (timestamp: { day: number; month: number }): string =>
     `${String(timestamp.day).padStart(2, '0')}/${String(timestamp.month).padStart(2, '0')}`
+
+/** Six columns on a phone leave no room for "mercredi". */
+export const weekdayShortFormat = (timestamp: { date: string }): string =>
+    new Date(timestamp.date).toLocaleDateString('fr-FR', { weekday: 'short', timeZone: 'UTC' })
 
 const isParisSunday = (date: Date): boolean => parisParts(date).weekday === 0
 

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { groupLabel } from '../../lib/group-label.js'
 import { API_URL } from '../../lib/api-url'
+import { authFetch } from '../../lib/auth-fetch.js'
 import { backend } from '../../lib/api.js'
 import { ref, onMounted, computed, reactive } from 'vue'
+import { mdiAccount, mdiClockOutline, mdiPencil } from '@mdi/js'
 import type { AuthUser } from '../../stores/auth.js'
 import { useAuthStore } from '../../stores/auth.js'
 import { useGroupsStore } from '../../stores/groups.js'
@@ -53,9 +55,7 @@ async function fetchTeachers() {
 async function fetchUsers() {
     loading.value = true
     try {
-        const res = await fetch(`${API_URL}/api/admin/users`, {
-            headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` },
-        })
+        const res = await authFetch(`${API_URL}/api/admin/users`, {})
         const body = (await res.json()) as { data: AuthUser[] }
         users.value = body.data
     } finally {
@@ -69,11 +69,10 @@ const others = computed(() => users.value.filter((u) => u.status !== 'pending'))
 async function updateUser(id: string, patch: Partial<AuthUser>) {
     saving.value = id
     try {
-        const res = await fetch(`${API_URL}/api/admin/users/${id}`, {
+        const res = await authFetch(`${API_URL}/api/admin/users/${id}`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
             },
             body: JSON.stringify(patch),
         })
@@ -163,13 +162,13 @@ onMounted(() => {
 
         <div v-if="pending.length > 0" class="mb-6">
             <div class="text-subtitle-2 text-warning mb-2">
-                <v-icon size="16" color="warning">mdi-clock-outline</v-icon>
+                <v-icon size="16" color="warning">{{ mdiClockOutline }}</v-icon>
                 En attente ({{ pending.length }})
             </div>
             <v-card v-for="user in pending" :key="user.id" variant="outlined" class="mb-2">
                 <v-card-text class="d-flex align-center ga-3 flex-wrap pa-3">
                     <v-avatar size="36" :image="user.avatarUrl ?? undefined">
-                        <v-icon v-if="!user.avatarUrl">mdi-account</v-icon>
+                        <v-icon v-if="!user.avatarUrl">{{ mdiAccount }}</v-icon>
                     </v-avatar>
                     <div class="flex-grow-1">
                         <div class="font-weight-medium">{{ user.displayName }}</div>
@@ -224,7 +223,7 @@ onMounted(() => {
                     <td>
                         <div class="d-flex align-center ga-2 py-1">
                             <v-avatar size="28" :image="user.avatarUrl ?? undefined">
-                                <v-icon v-if="!user.avatarUrl" size="16">mdi-account</v-icon>
+                                <v-icon v-if="!user.avatarUrl" size="16">{{ mdiAccount }}</v-icon>
                             </v-avatar>
                             <div>
                                 <div>{{ user.displayName }}</div>
@@ -252,7 +251,7 @@ onMounted(() => {
                     </td>
                     <td>
                         <v-btn
-                            icon="mdi-pencil"
+                            :icon="mdiPencil"
                             size="x-small"
                             variant="text"
                             :loading="saving === user.id"
