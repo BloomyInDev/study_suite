@@ -1,5 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import {
+    mdiAccountEdit,
+    mdiCalendarArrowRight,
+    mdiCheckCircleOutline,
+    mdiClockAlert,
+    mdiHistory,
+    mdiMagnify,
+    mdiPlus,
+} from '@mdi/js'
 import { useAuthStore } from '../stores/auth.js'
 import { useAssignmentsStore } from '../stores/assignments.js'
 import { useConnectionStore } from '../stores/connection.js'
@@ -64,7 +73,7 @@ onMounted(() => void store.load())
             <v-btn
                 color="primary"
                 variant="tonal"
-                prepend-icon="mdi-plus"
+                :prepend-icon="mdiPlus"
                 size="small"
                 @click="store.openCreate()"
             >
@@ -75,7 +84,7 @@ onMounted(() => void store.load())
         <div class="d-flex align-center ga-4 mb-4">
             <v-text-field
                 v-model="search"
-                prepend-inner-icon="mdi-magnify"
+                :prepend-inner-icon="mdiMagnify"
                 placeholder="Rechercher…"
                 variant="outlined"
                 density="compact"
@@ -87,7 +96,7 @@ onMounted(() => void store.load())
                 v-if="auth.ownTeacherId"
                 :variant="onlyMine ? 'flat' : 'outlined'"
                 :color="onlyMine ? 'primary' : undefined"
-                prepend-icon="mdi-account-edit"
+                :prepend-icon="mdiAccountEdit"
                 class="flex-shrink-0"
                 @click="onlyMine = !onlyMine"
             >
@@ -121,7 +130,7 @@ onMounted(() => void store.load())
             <template v-else>
                 <template v-if="showCompleted && completedPast.length > 0">
                     <div class="text-subtitle-2 text-success mb-1">
-                        <v-icon size="16" color="success">mdi-check-circle-outline</v-icon>
+                        <v-icon size="16" color="success">{{ mdiCheckCircleOutline }}</v-icon>
                         Complétés ({{ completedPast.length }})
                     </div>
                     <v-list density="compact" class="mb-3">
@@ -137,7 +146,7 @@ onMounted(() => void store.load())
 
                 <template v-if="past.length > 0">
                     <div class="text-subtitle-2 text-medium-emphasis mb-1">
-                        <v-icon size="16">mdi-history</v-icon>
+                        <v-icon size="16">{{ mdiHistory }}</v-icon>
                         Passés ({{ past.length }})
                     </div>
                     <v-list density="compact" class="mb-3">
@@ -153,7 +162,7 @@ onMounted(() => void store.load())
 
                 <template v-if="today.length > 0">
                     <div class="text-subtitle-2 text-warning mb-1">
-                        <v-icon size="16" color="warning">mdi-clock-alert</v-icon>
+                        <v-icon size="16" color="warning">{{ mdiClockAlert }}</v-icon>
                         Aujourd'hui ({{ today.length }})
                     </div>
                     <v-list density="compact" class="mb-3">
@@ -169,7 +178,7 @@ onMounted(() => void store.load())
 
                 <template v-if="upcoming.length > 0">
                     <div class="text-subtitle-2 mb-1">
-                        <v-icon size="16">mdi-calendar-arrow-right</v-icon>
+                        <v-icon size="16">{{ mdiCalendarArrowRight }}</v-icon>
                         À venir ({{ upcoming.length }})
                     </div>
                     <v-list density="compact">

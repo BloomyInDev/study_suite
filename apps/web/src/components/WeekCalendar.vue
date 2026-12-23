@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useDisplay } from 'vuetify'
+import { mdiCalendarToday, mdiCalendarWeek, mdiChevronLeft, mdiChevronRight } from '@mdi/js'
 import type { Event } from '../lib/types.js'
 import CalendarEvent from './CalendarEvent.vue'
 import CurrentTimeLine from './CurrentTimeLine.vue'
@@ -118,7 +119,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 variant="text"
                 :size="mobile ? 'small' : undefined"
                 @click="previous"
-                icon="mdi-chevron-left"
+                :icon="mdiChevronLeft"
             />
             <v-btn
                 variant="outlined"
@@ -132,7 +133,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 variant="text"
                 :size="mobile ? 'small' : undefined"
                 @click="next"
-                icon="mdi-chevron-right"
+                :icon="mdiChevronRight"
             />
             <v-btn-toggle
                 v-if="viewToggle"
@@ -143,8 +144,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 divided
                 class="ml-2"
             >
-                <v-btn value="day" icon="mdi-calendar-today" aria-label="Jour" title="Jour" />
-                <v-btn value="week" icon="mdi-calendar-week" aria-label="Semaine" title="Semaine" />
+                <v-btn value="day" :icon="mdiCalendarToday" aria-label="Jour" title="Jour" />
+                <v-btn value="week" :icon="mdiCalendarWeek" aria-label="Semaine" title="Semaine" />
             </v-btn-toggle>
         </v-col>
         <v-col cols="auto" lg class="d-flex justify-end align-center ga-2">

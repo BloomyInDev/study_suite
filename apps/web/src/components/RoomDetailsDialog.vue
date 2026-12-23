@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useDisplay } from 'vuetify'
+import { mdiClose } from '@mdi/js'
 import { useEventsStore } from '../stores/events.js'
 import type { RoomWithDetails } from '../lib/types.js'
 import { useWeekEvents } from '../lib/use-week-events.js'
@@ -39,7 +40,7 @@ const { weekDate, weekEvents, weekLoading } = useWeekEvents(
                 <v-card-title class="text-h5 pt-4 px-4">
                     {{ room.name }}
                     <v-btn
-                        icon="mdi-close"
+                        :icon="mdiClose"
                         variant="text"
                         size="small"
                         class="float-right"

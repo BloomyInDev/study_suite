@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { mdiDelete } from '@mdi/js'
 import { API_URL } from '../../lib/api-url'
 import { authFetch } from '../../lib/auth-fetch.js'
 import { groupLabel } from '../../lib/group-label.js'
@@ -182,7 +183,7 @@ onMounted(() => {
                     <td>{{ mapping.studentGroupName ?? '—' }}</td>
                     <td class="text-right">
                         <v-btn
-                            icon="mdi-delete"
+                            :icon="mdiDelete"
                             size="x-small"
                             variant="text"
                             color="error"

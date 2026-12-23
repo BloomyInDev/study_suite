@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { mdiAlert, mdiCloudOffOutline } from '@mdi/js'
 import { formatShortDay, formatTime, toIsoDateString } from '../lib/date.js'
 import { useConnectionStore } from '../stores/connection.js'
 
@@ -40,7 +41,7 @@ const text = computed(() => {
         :color="old ? 'warning' : 'grey-darken-3'"
         class="connection-strip d-flex align-center ga-2 px-4 py-2 text-body-2"
     >
-        <v-icon size="18">{{ old ? 'mdi-alert' : 'mdi-cloud-off-outline' }}</v-icon>
+        <v-icon size="18">{{ old ? mdiAlert : mdiCloudOffOutline }}</v-icon>
         {{ text }}
     </v-sheet>
 </template>

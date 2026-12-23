@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { mdiChartDonut } from '@mdi/js'
 import { useConnectionStore } from '../stores/connection.js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useHiddenCoursesStore } from '../stores/hidden-courses.js'
@@ -57,7 +58,7 @@ const fmt = (h: number) => {
     <v-card>
         <v-card-item>
             <template #prepend>
-                <v-icon color="primary" size="32">mdi-chart-donut</v-icon>
+                <v-icon color="primary" size="32">{{ mdiChartDonut }}</v-icon>
             </template>
             <v-card-title>Ma semaine</v-card-title>
         </v-card-item>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { mdiCheck, mdiChevronDown, mdiChevronUp, mdiProgressCheck } from '@mdi/js'
 import {
     courseProgress,
     formatDuration,
@@ -82,7 +83,7 @@ function openDetail(c: CourseProgress) {
     <v-card>
         <v-card-item>
             <template #prepend>
-                <v-icon color="primary" size="32">mdi-progress-check</v-icon>
+                <v-icon color="primary" size="32">{{ mdiProgressCheck }}</v-icon>
             </template>
             <v-card-title>Avancement</v-card-title>
             <v-card-subtitle>Séances passées, selon le planning publié</v-card-subtitle>
@@ -111,13 +112,11 @@ function openDetail(c: CourseProgress) {
                             <span class="text-truncate">{{ c.title }}</span>
                             <span class="flex-shrink-0 d-flex align-center ga-1">
                                 <v-icon v-if="c.done >= c.total" size="16" color="success">
-                                    mdi-check
+                                    {{ mdiCheck }}
                                 </v-icon>
                                 {{ c.done }} / {{ c.total }}
                                 <v-icon size="18" class="text-disabled">
-                                    {{
-                                        unfolded === c.title ? 'mdi-chevron-up' : 'mdi-chevron-down'
-                                    }}
+                                    {{ unfolded === c.title ? mdiChevronUp : mdiChevronDown }}
                                 </v-icon>
                             </span>
                         </div>

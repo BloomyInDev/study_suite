@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { mdiBellRing } from '@mdi/js'
 import { LEAD_CHOICES, useRemindersStore } from '../stores/reminders.js'
 import { useGroupsStore } from '../stores/groups.js'
 import { useNotificationsStore } from '../stores/notifications.js'
@@ -121,7 +122,7 @@ async function runTest() {
                 :loading="testing"
                 variant="tonal"
                 size="small"
-                prepend-icon="mdi-bell-ring"
+                :prepend-icon="mdiBellRing"
                 @click="runTest"
             >
                 Tester

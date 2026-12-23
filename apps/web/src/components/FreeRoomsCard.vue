@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { mdiDoorOpen } from '@mdi/js'
 import { backend } from '../lib/api.js'
 import { useConnectionStore } from '../stores/connection.js'
 import { useEventsStore } from '../stores/events.js'
@@ -88,7 +89,7 @@ const hhmm = (d: Date) => formatTime(d).replace(':', 'h')
     <v-card>
         <v-card-item>
             <template #prepend>
-                <v-icon color="primary" size="32">mdi-door-open</v-icon>
+                <v-icon color="primary" size="32">{{ mdiDoorOpen }}</v-icon>
             </template>
             <v-card-title>Salles libres</v-card-title>
             <v-card-subtitle>maintenant — {{ hhmm(now) }}</v-card-subtitle>

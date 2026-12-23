@@ -667,7 +667,7 @@ Authorization header, which is the same reason it comes back that way.
 
 Vue 3 + Vuetify 3 + Pinia SPA.
 
-**Icon setup**: both `mdi` (default) and `fa` iconsets registered. Use `mdi-*` for standard icons, `fa:fab fa-*` for brand icons (e.g. Discord: `fa:fab fa-discord`).
+**Icon setup**: icons are SVG paths imported by name, so the bundle holds only the ones used. Standard icons: `import { mdiHome } from '@mdi/js'`, then `:icon="mdiHome"`. Brand icons: `import { siDiscord } from 'simple-icons'`, then `:icon="siDiscord.path"`. A string such as `icon="mdi-home"` draws nothing: no icon font is loaded.
 
 **Route structure**:
 | Path | Auth | Component |

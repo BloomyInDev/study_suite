@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import {
+    mdiArrowRight,
+    mdiBookEdit,
+    mdiCheck,
+    mdiClock,
+    mdiClockOutline,
+    mdiMapMarker,
+} from '@mdi/js'
 import type { Assignment, Event } from '../lib/types.js'
 import { formatTime, formatTimeUntil } from '../lib/date.js'
 
@@ -18,7 +26,7 @@ defineEmits<{ open: [a: Assignment] }>()
         <v-card-item>
             <template #prepend>
                 <v-icon :color="isCurrent ? 'white' : 'primary'" size="32">
-                    {{ isCurrent ? 'mdi-clock' : 'mdi-clock-outline' }}
+                    {{ isCurrent ? mdiClock : mdiClockOutline }}
                 </v-icon>
             </template>
             <v-card-title :class="isCurrent ? 'text-white' : ''">
@@ -43,7 +51,7 @@ defineEmits<{ open: [a: Assignment] }>()
                 class="d-flex align-center mb-1"
                 :class="isCurrent ? 'text-white' : 'text-medium-emphasis'"
             >
-                <v-icon size="18" class="mr-2">mdi-clock-outline</v-icon>
+                <v-icon size="18" class="mr-2">{{ mdiClockOutline }}</v-icon>
                 {{ formatTime(event.start) }} - {{ formatTime(event.end) }}
             </div>
             <div
@@ -51,7 +59,7 @@ defineEmits<{ open: [a: Assignment] }>()
                 class="d-flex align-center"
                 :class="isCurrent ? 'text-white' : 'text-medium-emphasis'"
             >
-                <v-icon size="18" class="mr-2">mdi-map-marker</v-icon>
+                <v-icon size="18" class="mr-2">{{ mdiMapMarker }}</v-icon>
                 {{ event.rooms.map((r) => r.name).join(', ') }}
             </div>
             <div v-if="homework?.length" class="mt-3">
@@ -59,7 +67,7 @@ defineEmits<{ open: [a: Assignment] }>()
                     class="d-flex align-center mb-1"
                     :class="isCurrent ? 'text-white' : 'text-medium-emphasis'"
                 >
-                    <v-icon size="18" class="mr-2">mdi-book-edit</v-icon>
+                    <v-icon size="18" class="mr-2">{{ mdiBookEdit }}</v-icon>
                     {{ homework.length }} devoir{{ homework.length > 1 ? 's' : '' }} pour ce cours
                 </div>
                 <div class="d-flex flex-wrap ga-1">
@@ -69,7 +77,7 @@ defineEmits<{ open: [a: Assignment] }>()
                         size="small"
                         :variant="isCurrent ? 'outlined' : 'tonal'"
                         :color="isCurrent ? 'white' : 'primary'"
-                        :prepend-icon="a.completedByMe ? 'mdi-check' : undefined"
+                        :prepend-icon="a.completedByMe ? mdiCheck : undefined"
                         @click="$emit('open', a)"
                     >
                         {{ a.title }}
@@ -82,7 +90,7 @@ defineEmits<{ open: [a: Assignment] }>()
                 :variant="isCurrent ? 'outlined' : 'flat'"
                 :color="isCurrent ? 'white' : 'primary'"
                 to="/planning"
-                append-icon="mdi-arrow-right"
+                :append-icon="mdiArrowRight"
             >
                 Voir l'emploi du temps
             </v-btn>
