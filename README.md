@@ -28,6 +28,7 @@ docker compose up -d
 | `pnpm typecheck`                     | Vérifie tous les types             |
 | `pnpm lint`                          | Lint tout le code                  |
 | `pnpm format`                        | Formate tout le code               |
+| `pnpm format:check`                  | Vérifie le formatage (comme la CI) |
 | `pnpm -F @studysuite/db db:generate` | Génère les migrations Drizzle      |
 | `pnpm -F @studysuite/db db:migrate`  | Applique les migrations            |
 | `pnpm -F @studysuite/db db:studio`   | Ouvre Drizzle Studio               |

@@ -74,12 +74,7 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
         <v-card v-if="assignment">
             <v-card-title class="pt-4 px-4 d-flex align-center ga-2 flex-wrap">
                 <span class="flex-grow-1">{{ assignment.title }}</span>
-                <v-chip
-                    v-if="assignment.subject"
-                    color="primary"
-                    variant="tonal"
-                    size="small"
-                >
+                <v-chip v-if="assignment.subject" color="primary" variant="tonal" size="small">
                     {{ assignment.subject }}
                 </v-chip>
                 <v-btn :icon="mdiClose" variant="text" size="small" @click="show = false" />
@@ -133,11 +128,7 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
                     </v-chip>
                 </div>
 
-                <div
-                    v-if="descriptionHtml"
-                    class="markdown-body mb-4"
-                    v-html="descriptionHtml"
-                />
+                <div v-if="descriptionHtml" class="markdown-body mb-4" v-html="descriptionHtml" />
                 <p v-else class="text-medium-emphasis text-body-2 mb-4">Aucune description.</p>
 
                 <v-divider class="mb-3" />
@@ -178,8 +169,14 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
 </template>
 
 <style scoped>
-.markdown-body :deep(p) { margin-bottom: 0.5em; }
-.markdown-body :deep(ul), .markdown-body :deep(ol) { padding-left: 1.5em; margin-bottom: 0.5em; }
+.markdown-body :deep(p) {
+    margin-bottom: 0.5em;
+}
+.markdown-body :deep(ul),
+.markdown-body :deep(ol) {
+    padding-left: 1.5em;
+    margin-bottom: 0.5em;
+}
 .markdown-body :deep(code) {
     background: rgba(var(--v-theme-surface-variant), 0.5);
     padding: 0.1em 0.3em;
@@ -193,7 +190,9 @@ function formatAuthor(user: { displayName: string } | null, dateIso: string) {
     overflow-x: auto;
     margin-bottom: 0.5em;
 }
-.markdown-body :deep(h1), .markdown-body :deep(h2), .markdown-body :deep(h3) {
+.markdown-body :deep(h1),
+.markdown-body :deep(h2),
+.markdown-body :deep(h3) {
     margin-bottom: 0.4em;
     font-weight: 600;
 }

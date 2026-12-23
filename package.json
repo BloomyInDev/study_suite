@@ -8,7 +8,8 @@
         "dev": "pnpm -r --parallel dev",
         "build": "pnpm -r build",
         "lint": "eslint .",
-        "format": "prettier --write apps packages \"*.{json,md,yaml,yml}\" .prettierrc",
+        "format": "prettier --write apps packages .github eslint.config.js \"*.{json,md,yaml,yml}\" .prettierrc",
+        "format:check": "prettier --check apps packages .github eslint.config.js \"*.{json,md,yaml,yml}\" .prettierrc",
         "typecheck": "pnpm -r typecheck",
         "test": "pnpm -r test"
     },

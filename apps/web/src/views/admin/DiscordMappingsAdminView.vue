@@ -35,7 +35,6 @@ interface DiscordGuild {
 const groups = useGroupsStore()
 const notifs = useNotificationsStore()
 
-
 const guilds = ref<Guild[]>([])
 const loading = ref(false)
 
@@ -152,28 +151,34 @@ async function addMapping() {
     if (!mappingTarget.value) return
     savingMapping.value = true
     try {
-        const res = await authFetch(`${API_URL}/api/admin/guilds/${mappingTarget.value.id}/mappings`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(
-                mappingForm.value.userRole === 'student'
-                    ? {
-                          discordRoleId: mappingForm.value.discordRoleId,
-                          userRole: 'student',
-                          studentGroupId: mappingForm.value.studentGroupId,
-                      }
-                    : {
-                          discordRoleId: mappingForm.value.discordRoleId,
-                          userRole: 'teacher',
-                      },
-            ),
-        })
+        const res = await authFetch(
+            `${API_URL}/api/admin/guilds/${mappingTarget.value.id}/mappings`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(
+                    mappingForm.value.userRole === 'student'
+                        ? {
+                              discordRoleId: mappingForm.value.discordRoleId,
+                              userRole: 'student',
+                              studentGroupId: mappingForm.value.studentGroupId,
+                          }
+                        : {
+                              discordRoleId: mappingForm.value.discordRoleId,
+                              userRole: 'teacher',
+                          },
+                ),
+            },
+        )
         if (!res.ok) throw new Error()
         const body = (await res.json()) as { data: RoleMapping }
         const guild = guilds.value.find((g) => g.id === mappingTarget.value!.id)
         if (guild) {
             const group = groups.allGroups.find((g) => g.id === mappingForm.value.studentGroupId)
-            guild.mappings.push({ ...body.data, studentGroupName: group ? groupLabel(group) : null })
+            guild.mappings.push({
+                ...body.data,
+                studentGroupName: group ? groupLabel(group) : null,
+            })
         }
         notifs.success('Liaison ajoutée')
         mappingDialog.value = false
@@ -331,7 +336,11 @@ onMounted(fetchGuilds)
                     <div v-for="dGuild in myDiscordGuilds" :key="dGuild.id" class="mb-4">
                         <div class="d-flex align-center ga-2 mb-2">
                             <v-avatar size="28" :image="guildIconUrl(dGuild) ?? undefined">
-                                <v-icon v-if="!guildIconUrl(dGuild)" size="16" :icon="siDiscord.path" />
+                                <v-icon
+                                    v-if="!guildIconUrl(dGuild)"
+                                    size="16"
+                                    :icon="siDiscord.path"
+                                />
                             </v-avatar>
                             <span class="font-weight-medium">{{ dGuild.name }}</span>
                             <v-chip

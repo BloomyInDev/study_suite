@@ -61,12 +61,7 @@ function formatAbsolute(iso: string) {
         </v-list-item-title>
 
         <v-list-item-subtitle class="d-flex flex-wrap align-center ga-1 mt-1">
-            <v-chip
-                v-if="assignment.subject"
-                size="x-small"
-                variant="tonal"
-                color="primary"
-            >
+            <v-chip v-if="assignment.subject" size="x-small" variant="tonal" color="primary">
                 {{ assignment.subject }}
             </v-chip>
             <v-chip
