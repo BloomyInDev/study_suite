@@ -18,7 +18,7 @@ export function adminMenus(iutLabel: string): AdminMenu[] {
                 { title: 'Utilisateurs', icon: 'mdi-account-multiple', to: '/admin/users' },
                 {
                     title: 'Liaisons Discord',
-                    icon: 'fa:fab fa-discord',
+                    icon: 'brand:discord',
                     to: '/admin/discord-mappings',
                 },
                 { title: `Liaisons ${iutLabel}`, icon: 'mdi-school', to: '/admin/iut-mappings' },

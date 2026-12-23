@@ -1,7 +1,5 @@
 import { ViteSSG } from 'vite-ssg'
 import 'vuetify/styles'
-import '@mdi/font/css/materialdesignicons.css'
-import '@fortawesome/fontawesome-free/css/all.min.css'
 import './styles.css'
 import App from './App.vue'
 import { registerGuards, routes } from './router.js'

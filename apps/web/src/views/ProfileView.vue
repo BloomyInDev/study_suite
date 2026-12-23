@@ -83,7 +83,7 @@ const classChoices = computed(() => {
     return out.map((g) => ({ title: groupLabel(g), value: g.id }))
 })
 
-const ICONS: Record<string, string> = { discord: 'fa:fab fa-discord', iut: 'mdi-school' }
+const ICONS: Record<string, string> = { discord: 'brand:discord', iut: 'mdi-school' }
 
 const linkedAccounts = computed(() =>
     providers.providers.map((p) => ({

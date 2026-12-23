@@ -14,7 +14,7 @@ const auth = useAuthStore()
 // Icon and colour are a design choice, not configuration; only the name a
 // deployment calls its directory by comes from the api.
 const STYLES: Record<string, { color: string; icon: string; variant?: 'tonal' }> = {
-    discord: { color: 'indigo', icon: 'fa:fab fa-discord' },
+    discord: { color: 'indigo', icon: 'brand:discord' },
     iut: { color: 'primary', icon: 'mdi-school', variant: 'tonal' },
 }
 

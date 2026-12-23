@@ -6,6 +6,12 @@ declare module '*.vue' {
     export default component
 }
 
+// vite-mdi-icons.ts
+declare module 'virtual:icon-paths' {
+    const paths: Record<string, string | undefined>
+    export default paths
+}
+
 interface ImportMetaEnv {
     readonly VITE_API_URL?: string
     readonly VITE_SITE_URL: string

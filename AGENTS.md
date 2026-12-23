@@ -667,7 +667,18 @@ Authorization header, which is the same reason it comes back that way.
 
 Vue 3 + Vuetify 3 + Pinia SPA.
 
-**Icon setup**: both `mdi` (default) and `fa` iconsets registered. Use `mdi-*` for standard icons, `fa:fab fa-*` for brand icons (e.g. Discord: `fa:fab fa-discord`).
+**Icon setup** (`src/lib/icons.ts`): icons are inline SVG, no icon font. Write
+`mdi-*` names as usual, and `brand:discord` for the Discord logo, the only one
+in the `brand` set (from Font Awesome; keep its licence notice).
+
+- The build ships only the `mdi-*` names written in `src/`
+  (`vite-mdi-icons.ts`), so write each name in full: one put together at runtime
+  (such as `'mdi-' + x`) or misspelt fails the build with its file and line. The scan
+  reads comments too.
+- A name from elsewhere (the api, the database) is not in the bundle. It shows a
+  question mark and logs an error. Map it to a name written in `src/` instead.
+- The dev server has every icon and does not run that check.
+- Vuetify's own icons (checkbox, select arrow...) come from its `mdi-svg` aliases.
 
 **Route structure**:
 | Path | Auth | Component |

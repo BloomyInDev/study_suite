@@ -4,6 +4,7 @@ import vuetify from 'vite-plugin-vuetify'
 import { VitePWA } from 'vite-plugin-pwa'
 import { execSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
+import { mdiIcons } from './vite-mdi-icons.js'
 import { PAGES } from './src/lib/pages.js'
 
 // The docker build has no .git, so CI passes the commit as a build arg; fall
@@ -67,6 +68,7 @@ export default defineConfig(({ mode }) => ({
     plugins: [
         vue(),
         vuetify({ autoImport: true }),
+        mdiIcons(),
         // The service worker (sw/sw.ts, built to /sw.js): offline planning and
         // course reminders. Our own worker, Workbox only lists the files to
         // precache. Not in the api's render bundle.

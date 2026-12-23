@@ -211,7 +211,7 @@ onMounted(fetchGuilds)
             <div class="d-flex ga-2">
                 <v-btn
                     variant="tonal"
-                    prepend-icon="fa:fab fa-discord"
+                    prepend-icon="brand:discord"
                     size="small"
                     @click="openDiscordPanel"
                 >
@@ -241,7 +241,7 @@ onMounted(fetchGuilds)
         <v-card v-for="guild in guilds" :key="guild.id" class="mb-4">
             <v-card-item>
                 <template #prepend>
-                    <v-icon color="indigo" icon="fa:fab fa-discord" />
+                    <v-icon color="indigo" icon="brand:discord" />
                 </template>
                 <v-card-title>{{ guild.name }}</v-card-title>
                 <v-card-subtitle>{{ guild.discordGuildId }}</v-card-subtitle>
@@ -307,7 +307,7 @@ onMounted(fetchGuilds)
         <v-dialog v-model="discordPanelOpen" max-width="560">
             <v-card>
                 <v-card-title class="pt-4 px-4 d-flex align-center ga-2">
-                    <v-icon color="indigo" icon="fa:fab fa-discord" />
+                    <v-icon color="indigo" icon="brand:discord" />
                     Mes serveurs Discord
                 </v-card-title>
                 <v-card-subtitle class="px-4 pb-2">
@@ -329,7 +329,7 @@ onMounted(fetchGuilds)
                     <div v-for="dGuild in myDiscordGuilds" :key="dGuild.id" class="mb-4">
                         <div class="d-flex align-center ga-2 mb-2">
                             <v-avatar size="28" :image="guildIconUrl(dGuild) ?? undefined">
-                                <v-icon v-if="!guildIconUrl(dGuild)" size="16">fa:fab fa-discord</v-icon>
+                                <v-icon v-if="!guildIconUrl(dGuild)" size="16">brand:discord</v-icon>
                             </v-avatar>
                             <span class="font-weight-medium">{{ dGuild.name }}</span>
                             <v-chip
